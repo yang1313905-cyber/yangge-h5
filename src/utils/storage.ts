@@ -1,0 +1,154 @@
+import type { LeadRecord, SheepTypeId } from '../../shared/types.ts';
+
+const STORAGE_KEYS = {
+  sessionId: 'sdh_yangge_session_id',
+  answers: 'sdh_yangge_answers',
+  nickname: 'sdh_yangge_nickname',
+  jumpPath: 'sdh_yangge_jump_path',
+  lastLead: 'sdh_yangge_last_lead',
+  localLeads: 'sdh_yangge_offline_leads',
+  localJumps: 'sdh_yangge_offline_jumps',
+} as const;
+
+function safeGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // 隐私模式或存储受限时忽略持久化异常
+  }
+}
+
+export function getOrCreateSessionId(): string {
+  const existing = safeGet(STORAGE_KEYS.sessionId);
+  if (existing) {
+    return existing;
+  }
+  const id = `sess_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  safeSet(STORAGE_KEYS.sessionId, id);
+  return id;
+}
+
+export function loadAnswers(): (SheepTypeId | null)[] {
+  const raw = safeGet(STORAGE_KEYS.answers);
+  if (!raw) {
+    return [null, null, null, null, null, null];
+  }
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed) && parsed.length === 6) {
+      return parsed.map((item) =>
+        item === 'vibe' || item === 'explorer' || item === 'racer' || item === 'steady'
+          ? item
+          : null,
+      );
+    }
+  } catch {
+    // ignore
+  }
+  return [null, null, null, null, null, null];
+}
+
+export function saveAnswers(answers: (SheepTypeId | null)[]): void {
+  safeSet(STORAGE_KEYS.answers, JSON.stringify(answers));
+}
+
+export function clearQuizProgress(): void {
+  safeSet(STORAGE_KEYS.answers, JSON.stringify([null, null, null, null, null, null]));
+}
+
+export function loadNickname(): string {
+  return safeGet(STORAGE_KEYS.nickname) ?? '';
+}
+
+export function saveNickname(nickname: string): void {
+  safeSet(STORAGE_KEYS.nickname, nickname.slice(0, 16));
+}
+
+export function loadJumpPath(): string[] {
+  const raw = safeGet(STORAGE_KEYS.jumpPath);
+  if (!raw) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed.filter((item): item is string => typeof item === 'string').slice(-30);
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function saveJumpPath(path: string[]): void {
+  safeSet(STORAGE_KEYS.jumpPath, JSON.stringify(path.slice(-30)));
+}
+
+export function loadLastLead(): LeadRecord | null {
+  const raw = safeGet(STORAGE_KEYS.lastLead);
+  if (!raw) {
+    return null;
+  }
+  try {
+    return JSON.parse(raw) as LeadRecord;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastLead(lead: LeadRecord): void {
+  safeSet(STORAGE_KEYS.lastLead, JSON.stringify(lead));
+}
+
+export function loadOfflineLeads(): LeadRecord[] {
+  const raw = safeGet(STORAGE_KEYS.localLeads);
+  if (!raw) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as LeadRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveOfflineLeads(leads: LeadRecord[]): void {
+  safeSet(STORAGE_KEYS.localLeads, JSON.stringify(leads));
+}
+
+export interface OfflineJumpEvent {
+  sessionId: string;
+  fromStage: string;
+  toStage: string;
+  route: string;
+  jumpIndex: number;
+  createdAt: string;
+}
+
+export function loadOfflineJumps(): OfflineJumpEvent[] {
+  const raw = safeGet(STORAGE_KEYS.localJumps);
+  if (!raw) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as OfflineJumpEvent[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function appendOfflineJump(event: OfflineJumpEvent): void {
+  const list = loadOfflineJumps();
+  list.push(event);
+  safeSet(STORAGE_KEYS.localJumps, JSON.stringify(list.slice(-300)));
+}
