@@ -1,7 +1,10 @@
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  root: path.resolve(__dirname, 'apps/h5'),
+  publicDir: path.resolve(__dirname, 'public'),
   plugins: [react()],
   base: './',
   server: {
@@ -15,7 +18,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist/client',
+    outDir: path.resolve(__dirname, 'dist/h5'),
     emptyOutDir: true,
   },
 });

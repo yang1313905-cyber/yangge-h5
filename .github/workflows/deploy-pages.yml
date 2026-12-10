@@ -1,4 +1,4 @@
-name: Deploy H5 to GitHub Pages
+name: Deploy H5 & Admin to GitHub Pages
 
 on:
   push:
@@ -33,16 +33,23 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Run unit tests
+      - name: Build H5 & Admin independently
+        run: npm run build:h5 && npm run build:admin
+
+      - name: Run unit, integration and isolation guard tests
         run: npm test
 
-      - name: Build H5 static bundle
-        run: npm run build:client
+      - name: Assemble separated Pages artifact (root=H5, /admin/=Admin)
+        run: |
+          rm -rf dist/pages
+          mkdir -p dist/pages/admin
+          cp -R dist/h5/. dist/pages/
+          cp -R dist/admin/. dist/pages/admin/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/client
+          path: dist/pages
 
   deploy:
     environment:

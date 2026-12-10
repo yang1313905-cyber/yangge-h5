@@ -8,8 +8,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../shared/quizConfig.ts';
-import type { CampaignStatusResponse, QuizScoreResult, SheepTypeId } from '../../shared/types.ts';
+import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../../../shared/quizConfig.ts';
+import type { CampaignStatusResponse, QuizScoreResult, SheepTypeId } from '../../../../shared/types.ts';
 import { generateSharePosterDataUrl } from '../utils/posterGenerator.ts';
 
 interface SharePageProps {
@@ -70,12 +70,11 @@ export const SharePage: React.FC<SharePageProps> = ({
   const handleCopyShareText = async () => {
     try {
       await navigator.clipboard.writeText(persona.shareCopy);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      // ignore
     }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   const handleDownloadPoster = () => {

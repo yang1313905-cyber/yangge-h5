@@ -1,24 +1,22 @@
 import {
-  BarChart3,
   Check,
   FileText,
   Home,
   RotateCcw,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MAIN_JUMP_FLOW, QUIZ_QUESTIONS } from '../shared/quizConfig.ts';
-import { calculateSheepScore, isValidSheepType } from '../shared/scoring.ts';
+import { MAIN_JUMP_FLOW, QUIZ_QUESTIONS } from '../../../shared/quizConfig.ts';
+import { calculateSheepScore, isValidSheepType } from '../../../shared/scoring.ts';
 import type {
   CampaignStatusResponse,
   JumpStageId,
-  LeadRecord,
+  PublicLeadReceipt,
   QuizScoreResult,
   SheepTypeId,
-} from '../shared/types.ts';
-import { fetchCampaignStatus, trackJumpEvent } from './api/client.ts';
+} from '../../../shared/types.ts';
+import { fetchCampaignStatus, trackJumpEvent } from './api/h5Client.ts';
 import { BrandHeader } from './components/BrandHeader.tsx';
 import { RulesModal } from './components/RulesModal.tsx';
-import { AdminPage } from './pages/AdminPage.tsx';
 import { ArticlePage } from './pages/ArticlePage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LeadPage } from './pages/LeadPage.tsx';
@@ -31,11 +29,11 @@ import {
   getOrCreateSessionId,
   loadAnswers,
   loadJumpPath,
-  loadLastLead,
+  loadLastReceipt,
   loadNickname,
   saveAnswers,
   saveJumpPath,
-  saveLastLead,
+  saveLastReceipt,
   saveNickname,
 } from './utils/storage.ts';
 
@@ -46,8 +44,7 @@ type ParsedRoute =
   | { stage: 'result'; sheepType: SheepTypeId; raw: string }
   | { stage: 'share'; sheepType: SheepTypeId; raw: string }
   | { stage: 'lead'; sheepType: SheepTypeId | null; raw: string }
-  | { stage: 'success'; leadNo: string; raw: string }
-  | { stage: 'admin'; raw: string };
+  | { stage: 'success'; leadNo: string; raw: string };
 
 function parseHashRoute(hash: string): ParsedRoute {
   const cleaned = hash.replace(/^#/, '').trim() || '/home';
@@ -57,9 +54,6 @@ function parseHashRoute(hash: string): ParsedRoute {
 
   if (head === 'article') {
     return { stage: 'article', raw: '#/article' };
-  }
-  if (head === 'admin') {
-    return { stage: 'admin', raw: '#/admin' };
   }
   if (head === 'quiz') {
     const parsedStep = Number.parseInt(segments[1] ?? '1', 10);
@@ -116,7 +110,7 @@ export const App: React.FC = () => {
   const [answers, setAnswers] = useState<(SheepTypeId | null)[]>(() => loadAnswers());
   const [nickname, setNickname] = useState<string>(() => loadNickname());
   const [jumpPath, setJumpPath] = useState<string[]>(() => loadJumpPath());
-  const [lastLead, setLastLead] = useState<LeadRecord | null>(() => loadLastLead());
+  const [lastReceipt, setLastReceipt] = useState<PublicLeadReceipt | null>(() => loadLastReceipt());
   const [submitNotice, setSubmitNotice] = useState<string>('');
   const [campaignStatus, setCampaignStatus] = useState<CampaignStatusResponse | null>(null);
   const [rulesOpen, setRulesOpen] = useState<boolean>(false);
@@ -150,10 +144,8 @@ export const App: React.FC = () => {
     void fetchCampaignStatus().then(setCampaignStatus);
   }, []);
 
-  // 记录每一次路由跳转并异步上报后端漏斗统计（StrictMode 免疫，绝不重复上报）
   useEffect(() => {
-    const token =
-      route.stage === 'quiz' ? `quiz:${route.step}` : route.stage;
+    const token = route.stage === 'quiz' ? `quiz:${route.step}` : route.stage;
 
     if (lastTrackedTokenRef.current === token) {
       return;
@@ -259,23 +251,22 @@ export const App: React.FC = () => {
     if (computedScore) {
       return computedScore.winner;
     }
-    if (lastLead) {
-      return lastLead.sheepType;
+    if (lastReceipt) {
+      return lastReceipt.sheepType;
     }
     return 'vibe';
-  }, [route, computedScore, lastLead]);
+  }, [route, computedScore, lastReceipt]);
 
   const mainJumpStep = getMainStepIndex(route.stage);
   const totalRouteJumps = Math.max(0, jumpPath.length - 1);
-  const isAdmin = route.stage === 'admin';
   const isArticle = route.stage === 'article';
 
   return (
     <div className="stage-shell">
-      <main className={`phone-frame ${isAdmin ? 'admin-wide' : ''}`}>
+      <main className="phone-frame">
         <BrandHeader
           mainJumpStep={mainJumpStep}
-          isAdminOrArticle={isAdmin || isArticle}
+          hideJumpChip={isArticle}
           onLogoClick={() => navigate('#/home')}
           onOpenRules={() => setRulesOpen(true)}
         />
@@ -349,12 +340,12 @@ export const App: React.FC = () => {
             campaignStatus={campaignStatus}
             onOpenRules={() => setRulesOpen(true)}
             onBackShare={() => navigate(`#/share/${activeSheepType}`)}
-            onSubmitSuccess={(lead, message, updatedStatus) => {
-              setLastLead(lead);
-              saveLastLead(lead);
+            onSubmitSuccess={(receipt, message, updatedStatus) => {
+              setLastReceipt(receipt);
+              saveLastReceipt(receipt);
               setSubmitNotice(message);
               setCampaignStatus(updatedStatus);
-              navigate(`#/success/${lead.leadNo}`);
+              navigate(`#/success/${receipt.leadNo}`);
             }}
           />
         )}
@@ -362,138 +353,114 @@ export const App: React.FC = () => {
         {route.stage === 'success' && (
           <SuccessPage
             leadNo={route.leadNo}
-            initialLead={lastLead}
+            sessionId={sessionId}
+            initialReceipt={lastReceipt}
             submitNotice={submitNotice}
             campaignStatus={campaignStatus}
             onGoShare={(type) => navigate(`#/share/${type}`)}
             onRetakeQuiz={handleRetakeQuiz}
-            onOpenAdmin={() => navigate('#/admin')}
           />
         )}
 
-        {route.stage === 'admin' && (
-          <AdminPage onBackHome={() => navigate('#/home')} />
-        )}
-
-        {!isAdmin && (
-          <footer className="mobile-demo-footer">
-            <span style={{ color: 'var(--ink-muted)', fontWeight: 700 }}>
-              新大洲本田 · 羊格H5
-            </span>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button
-                type="button"
-                className="icon-pill-btn"
-                onClick={() => navigate('#/article')}
-              >
-                推文入口
-              </button>
-              <button
-                type="button"
-                className="icon-pill-btn"
-                onClick={() => navigate('#/admin')}
-              >
-                留资后台
-              </button>
-            </div>
-          </footer>
-        )}
+        <footer className="mobile-brand-footer">
+          <span style={{ color: 'var(--ink-muted)', fontWeight: 700 }}>
+            HONDA 新大洲本田 · 2027 羊格测试
+          </span>
+          <button
+            type="button"
+            className="icon-pill-btn"
+            onClick={() => setRulesOpen(true)}
+          >
+            活动规则
+          </button>
+        </footer>
       </main>
 
-      {!isAdmin && (
-        <aside className="desktop-sidebar" aria-label="全链路演示控制台">
-          <div className="side-card">
-            <h3 className="side-title">
-              <span>5 次核心跳转全链路进度</span>
-              <span className="side-pill">{mainJumpStep} / 5 跳</span>
-            </h3>
+      <aside className="desktop-sidebar" aria-label="H5 体验进度引导">
+        <div className="side-card">
+          <h3 className="side-title">
+            <span>5 次核心跳转全链路进度</span>
+            <span className="side-pill">{mainJumpStep} / 5 跳</span>
+          </h3>
 
-            <div className="flow-steps-list">
-              {MAIN_JUMP_FLOW.map((item) => {
-                const isActive = route.stage === item.id;
-                const isDone = !isArticle && mainJumpStep > item.step;
-                return (
-                  <div
-                    key={item.id}
-                    className={`flow-step-item ${isActive ? 'active' : isDone ? 'done' : ''}`}
-                  >
-                    <span className="flow-step-dot">
-                      {isDone ? <Check size={12} /> : item.step}
-                    </span>
-                    <div style={{ flex: 1 }}>
-                      <div>{item.label}</div>
-                      <div style={{ fontSize: 10.5, opacity: 0.72 }}>
-                        {item.step === 0 ? '起点页面' : `第 ${item.step} 次页面跳转`}
-                      </div>
+          <div className="flow-steps-list">
+            {MAIN_JUMP_FLOW.map((item) => {
+              const isActive = route.stage === item.id;
+              const isDone = !isArticle && mainJumpStep > item.step;
+              return (
+                <div
+                  key={item.id}
+                  className={`flow-step-item ${isActive ? 'active' : isDone ? 'done' : ''}`}
+                >
+                  <span className="flow-step-dot">
+                    {isDone ? <Check size={12} /> : item.step}
+                  </span>
+                  <div style={{ flex: 1 }}>
+                    <div>{item.label}</div>
+                    <div style={{ fontSize: 10.5, opacity: 0.72 }}>
+                      {item.step === 0 ? '起点页面' : `第 ${item.step} 次页面跳转`}
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
+          </div>
 
-            <div
-              style={{
-                marginTop: 12,
-                padding: '9px 11px',
-                borderRadius: 12,
-                background: '#fff7ea',
-                fontSize: 12,
-                color: '#7a4b16',
-                lineHeight: 1.5,
-              }}
+          <div
+            style={{
+              marginTop: 12,
+              padding: '9px 11px',
+              borderRadius: 12,
+              background: '#fff7ea',
+              fontSize: 12,
+              color: '#7a4b16',
+              lineHeight: 1.5,
+            }}
+          >
+            <div>
+              <strong>累计路由跳转：</strong>
+              {totalRouteJumps} 次（含 6 题切题跳转）
+            </div>
+            <div>
+              <strong>当前路由：</strong>
+              <code>{route.raw}</code>
+            </div>
+          </div>
+        </div>
+
+        <div className="side-card">
+          <h3 className="side-title">
+            <span>C 端体验快捷切换</span>
+          </h3>
+          <div className="side-actions">
+            <button
+              type="button"
+              className="side-btn"
+              onClick={() => navigate('#/article')}
             >
-              <div>
-                <strong>累计路由跳转：</strong>
-                {totalRouteJumps} 次（含 6 题切题跳转）
-              </div>
-              <div>
-                <strong>当前路由：</strong>
-                <code>{route.raw}</code>
-              </div>
-            </div>
+              <FileText size={14} />
+              公众号推文页
+            </button>
+            <button
+              type="button"
+              className="side-btn"
+              onClick={() => navigate('#/home')}
+            >
+              <Home size={14} />
+              H5 封面首页
+            </button>
+            <button
+              type="button"
+              className="side-btn"
+              style={{ gridColumn: '1 / -1' }}
+              onClick={handleRetakeQuiz}
+            >
+              <RotateCcw size={14} />
+              重置测试进度
+            </button>
           </div>
-
-          <div className="side-card">
-            <h3 className="side-title">
-              <span>会议演示 & 验收快捷入口</span>
-            </h3>
-            <div className="side-actions">
-              <button
-                type="button"
-                className="side-btn"
-                onClick={() => navigate('#/article')}
-              >
-                <FileText size={14} />
-                公众号推文页
-              </button>
-              <button
-                type="button"
-                className="side-btn"
-                onClick={() => navigate('#/home')}
-              >
-                <Home size={14} />
-                H5 封面首页
-              </button>
-              <button
-                type="button"
-                className="side-btn"
-                onClick={() => navigate('#/admin')}
-              >
-                <BarChart3 size={14} />
-                留资&漏斗后台
-              </button>
-              <button
-                type="button"
-                className="side-btn"
-                onClick={handleRetakeQuiz}
-              >
-                <RotateCcw size={14} />
-                重置全部进度
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
+        </div>
+      </aside>
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
     </div>

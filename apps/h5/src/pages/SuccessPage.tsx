@@ -1,5 +1,4 @@
 import {
-  BarChart3,
   Check,
   CheckCircle2,
   Copy,
@@ -8,48 +7,48 @@ import {
   Share2,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../shared/quizConfig.ts';
-import type { CampaignStatusResponse, LeadRecord } from '../../shared/types.ts';
-import { fetchLeadByNo } from '../api/client.ts';
+import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../../../shared/quizConfig.ts';
+import type { CampaignStatusResponse, PublicLeadReceipt } from '../../../../shared/types.ts';
+import { fetchLeadReceipt } from '../api/h5Client.ts';
 
 interface SuccessPageProps {
   leadNo: string;
-  initialLead: LeadRecord | null;
+  sessionId: string;
+  initialReceipt: PublicLeadReceipt | null;
   submitNotice: string;
   campaignStatus: CampaignStatusResponse | null;
-  onGoShare: (sheepType: LeadRecord['sheepType']) => void;
+  onGoShare: (sheepType: PublicLeadReceipt['sheepType']) => void;
   onRetakeQuiz: () => void;
-  onOpenAdmin: () => void;
 }
 
 export const SuccessPage: React.FC<SuccessPageProps> = ({
   leadNo,
-  initialLead,
+  sessionId,
+  initialReceipt,
   submitNotice,
   campaignStatus,
   onGoShare,
   onRetakeQuiz,
-  onOpenAdmin,
 }) => {
-  const [lead, setLead] = useState<LeadRecord | null>(
-    initialLead && initialLead.leadNo === leadNo ? initialLead : null,
+  const [receipt, setReceipt] = useState<PublicLeadReceipt | null>(
+    initialReceipt && initialReceipt.leadNo === leadNo ? initialReceipt : null,
   );
-  const [loading, setLoading] = useState(!lead);
+  const [loading, setLoading] = useState(!receipt);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedWechat, setCopiedWechat] = useState(false);
 
   useEffect(() => {
-    if (initialLead && initialLead.leadNo === leadNo) {
-      setLead(initialLead);
+    if (initialReceipt && initialReceipt.leadNo === leadNo) {
+      setReceipt(initialReceipt);
       setLoading(false);
       return;
     }
     let active = true;
     setLoading(true);
-    fetchLeadByNo(leadNo)
+    fetchLeadReceipt(leadNo, sessionId)
       .then((found) => {
         if (active) {
-          setLead(found);
+          setReceipt(found);
           setLoading(false);
         }
       })
@@ -61,7 +60,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
     return () => {
       active = false;
     };
-  }, [leadNo, initialLead]);
+  }, [leadNo, sessionId, initialReceipt]);
 
   const handleCopyCode = async () => {
     try {
@@ -91,7 +90,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
     );
   }
 
-  const persona = lead ? SHEEP_PERSONAS[lead.sheepType] : SHEEP_PERSONAS.vibe;
+  const persona = receipt ? SHEEP_PERSONAS[receipt.sheepType] : SHEEP_PERSONAS.vibe;
   const remaining = campaignStatus?.remainingQuota ?? CAMPAIGN_CONFIG.totalQuota;
 
   return (
@@ -112,7 +111,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
             2027 新大洲本田羊格测试专属核销编号
           </div>
           <div className="voucher-code" id="voucher-lead-no">
-            {lead?.leadNo ?? leadNo}
+            {receipt?.leadNo ?? leadNo}
           </div>
           <button
             type="button"
@@ -137,7 +136,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
           </button>
         </div>
 
-        {lead && (
+        {receipt ? (
           <div
             style={{
               display: 'grid',
@@ -151,26 +150,38 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
           >
             <div>
               <span style={{ opacity: 0.75 }}>登记人：</span>
-              <strong>{lead.name}</strong>
+              <strong>{receipt.name}</strong>
             </div>
             <div>
               <span style={{ opacity: 0.75 }}>手机号：</span>
-              <strong>{lead.phoneMasked}</strong>
+              <strong>{receipt.phoneMasked}</strong>
             </div>
             <div>
               <span style={{ opacity: 0.75 }}>专属羊格：</span>
-              <strong>{lead.sheepName}</strong>
+              <strong>{receipt.sheepName}</strong>
             </div>
             <div>
               <span style={{ opacity: 0.75 }}>意向车型：</span>
-              <strong>{lead.vehicleModel.replace('新大洲本田 ', '')}</strong>
+              <strong>{receipt.vehicleModel.replace('新大洲本田 ', '')}</strong>
             </div>
             <div style={{ gridColumn: '1 / -1' }}>
               <span style={{ opacity: 0.75 }}>意向门店：</span>
               <strong>
-                {lead.city} · {lead.dealer}
+                {receipt.city} · {receipt.dealer}
               </strong>
             </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              fontSize: 12,
+              background: 'rgba(0, 0, 0, 0.16)',
+              borderRadius: 12,
+              padding: '10px 12px',
+              lineHeight: 1.5,
+            }}
+          >
+            出于隐私保护，仅原登记设备可查看详细回执信息；请凭登记编号联系官方公众号核验领奖。
           </div>
         )}
       </section>
@@ -180,6 +191,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
           <img
             src={CAMPAIGN_CONFIG.prizeImageUrl}
             alt={CAMPAIGN_CONFIG.prizeName}
+            loading="lazy"
             style={{ width: 84, height: 66, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
           />
           <div>
@@ -192,13 +204,25 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
                 fontWeight: 800,
                 padding: '2px 8px',
                 borderRadius: 999,
-                background: lead?.prizeReserved ? '#e8f7ee' : '#fff4e0',
-                color: lead?.prizeReserved ? '#157347' : '#9c5a09',
+                background: receipt?.prizeVerified
+                  ? '#e6f4ff'
+                  : receipt?.prizeReserved
+                    ? '#e8f7ee'
+                    : '#fff4e0',
+                color: receipt?.prizeVerified
+                  ? '#0958d9'
+                  : receipt?.prizeReserved
+                    ? '#157347'
+                    : '#9c5a09',
                 marginBottom: 4,
               }}
             >
               <Gift size={12} />
-              {lead?.prizeReserved ? '已锁定限量周边核验名额' : '已登记意向 · 实时余量 ' + remaining + ' 只'}
+              {receipt?.prizeVerified
+                ? '周边已核销发放'
+                : receipt?.prizeReserved
+                  ? '已锁定限量周边核验名额'
+                  : `已登记意向 · 实时余量 ${remaining} 只`}
             </div>
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 900 }}>
               朋友圈集赞 {CAMPAIGN_CONFIG.likesRequired} 个领{CAMPAIGN_CONFIG.prizeName}
@@ -226,7 +250,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
             长按下方二维码或搜索关注官方公众号「<strong>{CAMPAIGN_CONFIG.officialAccountName}</strong>」。
           </li>
           <li>
-            向公众号后台发送关键词：<strong>「羊格领奖 + {lead?.leadNo ?? leadNo} + 集赞截图」</strong>
+            向公众号后台发送关键词：<strong>「羊格领奖 + {receipt?.leadNo ?? leadNo} + 集赞截图」</strong>
             ，客服核验后即刻安排寄送黑色抽绳包！
           </li>
         </ol>
@@ -308,21 +332,10 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
           返回保存 / 分享朋友圈集赞海报
         </button>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <button type="button" className="btn-secondary" onClick={onRetakeQuiz}>
-            <RefreshCw size={14} />
-            再测一次羊格
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            style={{ borderColor: '#25314d', color: '#25314d' }}
-            onClick={onOpenAdmin}
-          >
-            <BarChart3 size={14} />
-            验收留资后台
-          </button>
-        </div>
+        <button type="button" className="btn-secondary" onClick={onRetakeQuiz}>
+          <RefreshCw size={14} />
+          再测一次羊格
+        </button>
       </div>
     </div>
   );

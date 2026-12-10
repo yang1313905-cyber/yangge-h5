@@ -3,14 +3,14 @@ import React from 'react';
 
 interface BrandHeaderProps {
   mainJumpStep: number;
-  isAdminOrArticle?: boolean;
+  hideJumpChip?: boolean;
   onLogoClick: () => void;
   onOpenRules: () => void;
 }
 
 export const BrandHeader: React.FC<BrandHeaderProps> = ({
   mainJumpStep,
-  isAdminOrArticle,
+  hideJumpChip,
   onLogoClick,
   onOpenRules,
 }) => {
@@ -35,7 +35,7 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
       </div>
 
       <div className="header-right">
-        {!isAdminOrArticle && (
+        {!hideJumpChip && (
           <span className="jump-chip" title="主链路页面跳转进度（共5次核心页面跳转）">
             跳转 {Math.min(5, Math.max(0, mainJumpStep))}/5
           </span>

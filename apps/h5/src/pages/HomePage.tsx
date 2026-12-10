@@ -1,7 +1,7 @@
 import { ArrowRight, Gift, Sparkles } from 'lucide-react';
 import React from 'react';
-import { CAMPAIGN_CONFIG, SHEEP_PERSONAS, SHEEP_TYPE_ORDER } from '../../shared/quizConfig.ts';
-import type { CampaignStatusResponse } from '../../shared/types.ts';
+import { CAMPAIGN_CONFIG, SHEEP_PERSONAS, SHEEP_TYPE_ORDER } from '../../../../shared/quizConfig.ts';
+import type { CampaignStatusResponse } from '../../../../shared/types.ts';
 
 interface HomePageProps {
   campaignStatus: CampaignStatusResponse | null;
@@ -42,7 +42,11 @@ export const HomePage: React.FC<HomePageProps> = ({
         </p>
 
         <div className="hero-visual-wrap">
-          <img src="./images/sheep-hero.jpg" alt="新大洲本田2027羊格测试主视觉" />
+          <img
+            src="./images/sheep-hero.jpg"
+            alt="新大洲本田2027羊格测试主视觉"
+            fetchPriority="high"
+          />
         </div>
 
         <div className="hero-float-tags">
@@ -84,7 +88,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             const p = SHEEP_PERSONAS[id];
             return (
               <div className="sheep-mini-card" key={id}>
-                <img src={p.avatarUrl} alt={p.name} />
+                <img src={p.avatarUrl} alt={p.name} loading="lazy" decoding="async" />
                 <span>{p.name}</span>
               </div>
             );
@@ -93,7 +97,12 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       <section className="prize-teaser">
-        <img src={CAMPAIGN_CONFIG.prizeImageUrl} alt={CAMPAIGN_CONFIG.prizeName} />
+        <img
+          src={CAMPAIGN_CONFIG.prizeImageUrl}
+          alt={CAMPAIGN_CONFIG.prizeName}
+          loading="lazy"
+          decoding="async"
+        />
         <div>
           <h4>
             <Gift size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />
@@ -113,7 +122,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </button>
 
         <button type="button" className="btn-secondary" onClick={onOpenArticleDemo}>
-          查看配套公众号推文引流页（演示全链路入口）
+          查看配套公众号推文引流页
         </button>
       </div>
     </div>
