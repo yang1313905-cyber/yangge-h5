@@ -7,14 +7,12 @@ interface HomePageProps {
   campaignStatus: CampaignStatusResponse | null;
   hasInProgressQuiz: boolean;
   onStartQuiz: () => void;
-  onOpenArticleDemo: () => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   campaignStatus,
   hasInProgressQuiz,
   onStartQuiz,
-  onOpenArticleDemo,
 }) => {
   const remaining = campaignStatus?.remainingQuota ?? CAMPAIGN_CONFIG.totalQuota;
   const participants = Math.max(campaignStatus?.totalParticipants ?? 0, 1);
@@ -115,14 +113,10 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ marginTop: 18 }}>
         <button type="button" className="btn-primary" onClick={onStartQuiz} id="btn-start-quiz">
           {hasInProgressQuiz ? '继续完成羊格测试' : '立即开始测羊格'}
           <ArrowRight size={18} />
-        </button>
-
-        <button type="button" className="btn-secondary" onClick={onOpenArticleDemo}>
-          查看配套公众号推文引流页
         </button>
       </div>
     </div>

@@ -2,15 +2,11 @@ import { BookOpen } from 'lucide-react';
 import React from 'react';
 
 interface BrandHeaderProps {
-  mainJumpStep: number;
-  hideJumpChip?: boolean;
   onLogoClick: () => void;
   onOpenRules: () => void;
 }
 
 export const BrandHeader: React.FC<BrandHeaderProps> = ({
-  mainJumpStep,
-  hideJumpChip,
   onLogoClick,
   onOpenRules,
 }) => {
@@ -35,14 +31,9 @@ export const BrandHeader: React.FC<BrandHeaderProps> = ({
       </div>
 
       <div className="header-right">
-        {!hideJumpChip && (
-          <span className="jump-chip" title="主链路页面跳转进度（共5次核心页面跳转）">
-            跳转 {Math.min(5, Math.max(0, mainJumpStep))}/5
-          </span>
-        )}
         <button type="button" className="icon-pill-btn" onClick={onOpenRules}>
           <BookOpen size={12} />
-          规则
+          活动规则
         </button>
       </div>
     </header>

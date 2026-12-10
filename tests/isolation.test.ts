@@ -32,6 +32,12 @@ test('源码层隔离守卫：apps/h5 源码绝不引用 apps/admin 或 /api/adm
     /apps\/admin/,
     /验收留资后台/,
     /留资&漏斗后台/,
+    /5 次核心跳转全链路进度/,
+    /累计路由跳转/,
+    /当前路由：/,
+    /C 端体验快捷切换/,
+    /模拟演示：官方公众号推文/,
+    /全链路已完成/,
   ];
 
   for (const file of files) {
@@ -60,7 +66,15 @@ test('构建产物物理隔离守卫：若 dist/h5 与 dist/admin 已构建，H5
   }
 
   const h5BuiltFiles = walkFiles(h5Dist).filter((f) => /\.(js|html|css)$/.test(f));
-  const forbiddenInBundle = [/\/api\/admin/, /#\/admin/, /运营管理后台/, /AdminApp/];
+  const forbiddenInBundle = [
+    /\/api\/admin/,
+    /#\/admin/,
+    /运营管理后台/,
+    /AdminApp/,
+    /5 次核心跳转全链路进度/,
+    /累计路由跳转/,
+    /C 端体验快捷切换/,
+  ];
 
   for (const file of h5BuiltFiles) {
     const content = fs.readFileSync(file, 'utf-8');

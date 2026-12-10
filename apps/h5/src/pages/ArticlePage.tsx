@@ -9,21 +9,6 @@ interface ArticlePageProps {
 export const ArticlePage: React.FC<ArticlePageProps> = ({ onEnterH5 }) => {
   return (
     <div className="page-body">
-      <div
-        style={{
-          fontSize: 11.5,
-          fontWeight: 700,
-          color: '#7e5a2b',
-          background: '#fff3d6',
-          border: '1px solid #f2cf82',
-          borderRadius: 12,
-          padding: '8px 12px',
-          marginBottom: 12,
-        }}
-      >
-        模拟演示：官方公众号推文引流入口（点击推文内测试卡片即可跳转进入 H5 活动首页）
-      </div>
-
       <article className="wechat-article">
         <h1 className="wechat-title">
           2027 羊年要到了！测测你是哪种“羊”？集赞 10 个官方送限量抽绳包！

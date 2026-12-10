@@ -155,7 +155,7 @@ export const ResultPage: React.FC<ResultPageProps> = ({
         </ul>
 
         <div className="vehicle-note">
-          * 车型亮点参考新大洲本田对应车系，2027 羊年限定版具体配置以官方最终定稿发布为准
+          * 具体车型配置与活动细则以新大洲本田官方最终发布为准
         </div>
       </section>
 

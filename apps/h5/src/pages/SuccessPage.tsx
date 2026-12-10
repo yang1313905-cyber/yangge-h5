@@ -99,7 +99,7 @@ export const SuccessPage: React.FC<SuccessPageProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <CheckCircle2 size={24} color="#FFE28C" />
           <div>
-            <div style={{ fontSize: 18, fontWeight: 900 }}>留资登记成功 · 全链路已完成</div>
+            <div style={{ fontSize: 18, fontWeight: 900 }}>留资登记成功</div>
             <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>
               {submitNotice || '已为您生成官方活动登记编号，请妥善保存'}
             </div>

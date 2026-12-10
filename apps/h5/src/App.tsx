@@ -1,11 +1,5 @@
-import {
-  Check,
-  FileText,
-  Home,
-  RotateCcw,
-} from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MAIN_JUMP_FLOW, QUIZ_QUESTIONS } from '../../../shared/quizConfig.ts';
+import { QUIZ_QUESTIONS } from '../../../shared/quizConfig.ts';
 import { calculateSheepScore, isValidSheepType } from '../../../shared/scoring.ts';
 import type {
   CampaignStatusResponse,
@@ -259,14 +253,11 @@ export const App: React.FC = () => {
 
   const mainJumpStep = getMainStepIndex(route.stage);
   const totalRouteJumps = Math.max(0, jumpPath.length - 1);
-  const isArticle = route.stage === 'article';
 
   return (
     <div className="stage-shell">
       <main className="phone-frame">
         <BrandHeader
-          mainJumpStep={mainJumpStep}
-          hideJumpChip={isArticle}
           onLogoClick={() => navigate('#/home')}
           onOpenRules={() => setRulesOpen(true)}
         />
@@ -280,7 +271,6 @@ export const App: React.FC = () => {
             campaignStatus={campaignStatus}
             hasInProgressQuiz={completedAnswers.length > 0 && completedAnswers.length < QUIZ_QUESTIONS.length}
             onStartQuiz={handleStartQuiz}
-            onOpenArticleDemo={() => navigate('#/article')}
           />
         )}
 
@@ -375,92 +365,6 @@ export const App: React.FC = () => {
           </button>
         </footer>
       </main>
-
-      <aside className="desktop-sidebar" aria-label="H5 体验进度引导">
-        <div className="side-card">
-          <h3 className="side-title">
-            <span>5 次核心跳转全链路进度</span>
-            <span className="side-pill">{mainJumpStep} / 5 跳</span>
-          </h3>
-
-          <div className="flow-steps-list">
-            {MAIN_JUMP_FLOW.map((item) => {
-              const isActive = route.stage === item.id;
-              const isDone = !isArticle && mainJumpStep > item.step;
-              return (
-                <div
-                  key={item.id}
-                  className={`flow-step-item ${isActive ? 'active' : isDone ? 'done' : ''}`}
-                >
-                  <span className="flow-step-dot">
-                    {isDone ? <Check size={12} /> : item.step}
-                  </span>
-                  <div style={{ flex: 1 }}>
-                    <div>{item.label}</div>
-                    <div style={{ fontSize: 10.5, opacity: 0.72 }}>
-                      {item.step === 0 ? '起点页面' : `第 ${item.step} 次页面跳转`}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div
-            style={{
-              marginTop: 12,
-              padding: '9px 11px',
-              borderRadius: 12,
-              background: '#fff7ea',
-              fontSize: 12,
-              color: '#7a4b16',
-              lineHeight: 1.5,
-            }}
-          >
-            <div>
-              <strong>累计路由跳转：</strong>
-              {totalRouteJumps} 次（含 6 题切题跳转）
-            </div>
-            <div>
-              <strong>当前路由：</strong>
-              <code>{route.raw}</code>
-            </div>
-          </div>
-        </div>
-
-        <div className="side-card">
-          <h3 className="side-title">
-            <span>C 端体验快捷切换</span>
-          </h3>
-          <div className="side-actions">
-            <button
-              type="button"
-              className="side-btn"
-              onClick={() => navigate('#/article')}
-            >
-              <FileText size={14} />
-              公众号推文页
-            </button>
-            <button
-              type="button"
-              className="side-btn"
-              onClick={() => navigate('#/home')}
-            >
-              <Home size={14} />
-              H5 封面首页
-            </button>
-            <button
-              type="button"
-              className="side-btn"
-              style={{ gridColumn: '1 / -1' }}
-              onClick={handleRetakeQuiz}
-            >
-              <RotateCcw size={14} />
-              重置测试进度
-            </button>
-          </div>
-        </div>
-      </aside>
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
     </div>
