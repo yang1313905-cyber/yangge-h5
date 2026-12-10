@@ -1,6 +1,6 @@
 import { ArrowRight, ExternalLink, Gift, Sparkles } from 'lucide-react';
 import React from 'react';
-import { CAMPAIGN_CONFIG } from '../../shared/quizConfig.ts';
+import { CAMPAIGN_CONFIG } from '../../../../shared/quizConfig.ts';
 
 interface ArticlePageProps {
   onEnterH5: () => void;

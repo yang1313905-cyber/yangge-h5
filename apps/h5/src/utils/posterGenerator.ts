@@ -1,5 +1,5 @@
-import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../shared/quizConfig.ts';
-import type { QuizScoreResult, SheepTypeId } from '../../shared/types.ts';
+import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../../../shared/quizConfig.ts';
+import type { QuizScoreResult, SheepTypeId } from '../../../../shared/types.ts';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -65,9 +65,6 @@ function drawWrappedText(
   return currentY;
 }
 
-/**
- * 绘制基于种子文本的确定性高对比二维码视觉矩阵（用于海报与公众号引导演示）
- */
 function drawStyledQrMatrix(
   ctx: CanvasRenderingContext2D,
   seed: string,
@@ -141,7 +138,6 @@ export async function generateSharePosterDataUrl(params: {
     throw new Error('当前浏览器不支持 Canvas 海报生成');
   }
 
-  // 1. 暖红国潮新年渐变背景
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, '#E60012');
   bgGrad.addColorStop(0.32, '#C80010');
@@ -150,7 +146,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // 装饰光圈
   ctx.save();
   ctx.globalAlpha = 0.14;
   ctx.fillStyle = '#FFD66B';
@@ -162,12 +157,10 @@ export async function generateSharePosterDataUrl(params: {
   ctx.fill();
   ctx.restore();
 
-  // 2. 顶部品牌栏
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 26px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText('HONDA  新大洲本田', 46, 70);
 
-  // 顶部年份徽章
   drawRoundedRect(ctx, 496, 40, 208, 42, 21);
   ctx.fillStyle = 'rgba(255, 240, 194, 0.2)';
   ctx.fill();
@@ -180,7 +173,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.fillText('2027 羊年「羊格」测试', 600, 68);
   ctx.textAlign = 'left';
 
-  // 用户署名标题
   const displayTitle = params.nickname?.trim()
     ? `${params.nickname.trim()} 的 2027 本命羊格`
     : '我的 2027 丁未羊年本命羊格';
@@ -188,7 +180,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.font = '700 28px "PingFang SC", sans-serif';
   ctx.fillText(displayTitle, 46, 122);
 
-  // 3. 主卡片（奶油宣纸白底）
   const cardX = 36;
   const cardY = 148;
   const cardW = width - 72;
@@ -202,7 +193,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.fill();
   ctx.restore();
 
-  // 卡片内顶栏标签
   drawRoundedRect(ctx, cardX + 32, cardY + 28, 168, 42, 21);
   ctx.fillStyle = persona.themeColor;
   ctx.fill();
@@ -216,7 +206,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.font = '700 22px "PingFang SC", sans-serif';
   ctx.fillText(`车型契合度 ${params.scoreResult.matchPercentage}%`, cardX + 216, cardY + 57);
 
-  // 羊格大称号
   ctx.fillStyle = '#1B2234';
   ctx.font = '900 56px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(persona.name, cardX + 32, cardY + 134);
@@ -225,7 +214,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.font = '600 24px "PingFang SC", sans-serif';
   ctx.fillText(persona.badgeTitle, cardX + 32, cardY + 172);
 
-  // 右侧圆形羊格 IP 插画
   const avatarSize = 248;
   const avatarX = cardX + cardW - avatarSize - 28;
   const avatarY = cardY + 26;
@@ -246,7 +234,6 @@ export async function generateSharePosterDataUrl(params: {
     ctx.fill();
   }
 
-  // 三个关键词胶囊
   let tagX = cardX + 32;
   const tagY = cardY + 198;
   ctx.font = '700 21px "PingFang SC", sans-serif';
@@ -263,7 +250,6 @@ export async function generateSharePosterDataUrl(params: {
     }
   }
 
-  // 4. 新年上上签卡片
   const fortuneY = cardY + 296;
   drawRoundedRect(ctx, cardX + 28, fortuneY, cardW - 56, 152, 22);
   ctx.fillStyle = '#FFF1D4';
@@ -280,7 +266,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.font = '600 21px "PingFang SC", sans-serif';
   drawWrappedText(ctx, persona.fortuneDesc, cardX + 52, fortuneY + 80, cardW - 104, 32, 2);
 
-  // 5. 四维属性条
   const barStartY = fortuneY + 184;
   ctx.fillStyle = '#1B2234';
   ctx.font = '800 23px "PingFang SC", sans-serif';
@@ -312,7 +297,6 @@ export async function generateSharePosterDataUrl(params: {
     ctx.fill();
   });
 
-  // 6. 匹配本命车型软植入区
   const vehicleY = barStartY + 158;
   drawRoundedRect(ctx, cardX + 28, vehicleY, cardW - 56, 200, 24);
   const vehGrad = ctx.createLinearGradient(cardX + 28, vehicleY, cardX + cardW - 28, vehicleY + 200);
@@ -333,7 +317,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.font = '500 21px "PingFang SC", sans-serif';
   drawWrappedText(ctx, persona.vehicle.matchReason, cardX + 52, vehicleY + 124, cardW - 104, 30, 2);
 
-  // 7. 底部朋友圈集赞10个送黑色抽绳包 + 二维码区
   const footerY = cardY + cardH + 26;
   drawRoundedRect(ctx, cardX, footerY, cardW, 200, 26);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
@@ -342,7 +325,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // 左侧奖品文案
   ctx.fillStyle = '#FFE18D';
   ctx.font = '800 26px "PingFang SC", sans-serif';
   ctx.fillText(`🎁 转发朋友圈集赞 ${CAMPAIGN_CONFIG.likesRequired} 个`, cardX + 30, footerY + 54);
@@ -363,7 +345,6 @@ export async function generateSharePosterDataUrl(params: {
   ctx.font = '600 18px "PingFang SC", sans-serif';
   ctx.fillText('关注「新大洲本田」公众号 · 参与互动领好礼', cardX + 30, footerY + 172);
 
-  // 右侧二维码
   drawStyledQrMatrix(
     ctx,
     `sundiro-honda-yangge-2027-${params.sheepType}`,

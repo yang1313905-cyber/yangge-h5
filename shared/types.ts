@@ -7,8 +7,7 @@ export type JumpStageId =
   | 'result'
   | 'share'
   | 'lead'
-  | 'success'
-  | 'admin';
+  | 'success';
 
 export interface QuizOption {
   id: 'A' | 'B' | 'C' | 'D';
@@ -81,6 +80,9 @@ export interface CityDealers {
 }
 
 export interface CampaignPrizeConfig {
+  campaignId: string;
+  campaignVersion: string;
+  consentVersion: string;
   prizeName: string;
   totalQuota: number;
   likesRequired: number;
@@ -93,6 +95,7 @@ export interface CampaignPrizeConfig {
 export interface CampaignStatusResponse {
   totalQuota: number;
   claimedCount: number;
+  verifiedCount: number;
   remainingQuota: number;
   likesRequired: number;
   prizeName: string;
@@ -117,6 +120,8 @@ export interface LeadSubmissionPayload {
   jumpPath: string[];
   shareScreenshotDataUrl?: string | null;
   nickname?: string;
+  campaignVersion?: string;
+  consentVersion?: string;
   consentAccepted: boolean;
 }
 
@@ -139,13 +144,38 @@ export interface LeadRecord {
   jumpPath: string[];
   hasScreenshot: boolean;
   prizeReserved: boolean;
+  prizeVerified: boolean;
+  verifiedAt: string | null;
+  verifiedBy: string | null;
+  verifyNote: string | null;
+  campaignVersion: string;
+  consentVersion: string;
+  consentAt: string;
   createdAt: string;
   updatedAt: string;
 }
 
+export interface PublicLeadReceipt {
+  leadNo: string;
+  name: string;
+  phoneMasked: string;
+  city: string;
+  dealer: string;
+  sheepType: SheepTypeId;
+  sheepName: string;
+  vehicleModel: string;
+  intents: LeadIntent[];
+  hasScreenshot: boolean;
+  prizeReserved: boolean;
+  prizeVerified: boolean;
+  verifiedAt: string | null;
+  createdAt: string;
+}
+
 export interface LeadSubmitResponse {
   ok: true;
-  lead: LeadRecord;
+  lead: PublicLeadReceipt;
+  receiptToken: string;
   duplicatePhone: boolean;
   message: string;
   campaignStatus: CampaignStatusResponse;
@@ -167,4 +197,32 @@ export interface FunnelStatsResponse {
   totalJumpEvents: number;
   uniqueSessions: number;
   fivePlusJumpSessions: number;
+  totalLeads: number;
+}
+
+export interface AdminSessionResponse {
+  ok: true;
+  authenticated: true;
+  admin: {
+    username: string;
+  };
+  expiresAt: string;
+}
+
+export interface AdminLoginResponse {
+  ok: true;
+  admin: {
+    username: string;
+  };
+  token: string;
+  expiresAt: string;
+}
+
+export interface AdminLeadListResponse {
+  ok: true;
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  leads: LeadRecord[];
 }

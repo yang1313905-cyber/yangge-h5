@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "shared", "vite.config.ts"]
+  "include": ["apps", "shared", "vite.h5.config.ts", "vite.admin.config.ts"]
 }

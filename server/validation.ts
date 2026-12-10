@@ -1,4 +1,4 @@
-import { QUIZ_QUESTIONS, VEHICLE_MODEL_OPTIONS } from '../shared/quizConfig.ts';
+import { CAMPAIGN_CONFIG, VEHICLE_MODEL_OPTIONS } from '../shared/quizConfig.ts';
 import { isValidSheepType } from '../shared/scoring.ts';
 import type {
   JumpEventPayload,
@@ -103,19 +103,17 @@ export function validateLeadPayload(
     return { ok: false, error: '参与目的参数不合法', field: 'intents' };
   }
 
+  // 兼容后续 C 端大改增减题目数量：允许 0 或 1~20 个合法羊格选项
   const rawAnswers = Array.isArray(body.answers) ? body.answers : [];
+  if (rawAnswers.length > 20) {
+    return { ok: false, error: '作答记录长度超出上限（最多 20 题）', field: 'answers' };
+  }
   const answers: SheepTypeId[] = [];
   for (const item of rawAnswers) {
-    if (isValidSheepType(item)) {
-      answers.push(item);
+    if (!isValidSheepType(item)) {
+      return { ok: false, error: '作答记录包含非法选项', field: 'answers' };
     }
-  }
-  if (answers.length !== 0 && answers.length !== QUIZ_QUESTIONS.length) {
-    return {
-      ok: false,
-      error: `作答记录长度需为 ${QUIZ_QUESTIONS.length} 题`,
-      field: 'answers',
-    };
+    answers.push(item);
   }
 
   const jumpCount =
@@ -131,15 +129,27 @@ export function validateLeadPayload(
     : [];
 
   let shareScreenshotDataUrl: string | null = null;
-  if (body.shareScreenshotDataUrl !== undefined && body.shareScreenshotDataUrl !== null && body.shareScreenshotDataUrl !== '') {
+  if (
+    body.shareScreenshotDataUrl !== undefined &&
+    body.shareScreenshotDataUrl !== null &&
+    body.shareScreenshotDataUrl !== ''
+  ) {
     if (typeof body.shareScreenshotDataUrl !== 'string') {
       return { ok: false, error: '集赞截图格式无效', field: 'shareScreenshotDataUrl' };
     }
     if (body.shareScreenshotDataUrl.length > MAX_SCREENSHOT_BYTES * 1.4) {
-      return { ok: false, error: '集赞截图过大，请压缩后重试（限 1.5MB 内）', field: 'shareScreenshotDataUrl' };
+      return {
+        ok: false,
+        error: '集赞截图过大，请压缩后重试（限 1.5MB 内）',
+        field: 'shareScreenshotDataUrl',
+      };
     }
     if (!IMAGE_DATA_URL_REGEX.test(body.shareScreenshotDataUrl)) {
-      return { ok: false, error: '仅支持 JPG / PNG / WebP 格式的集赞截图', field: 'shareScreenshotDataUrl' };
+      return {
+        ok: false,
+        error: '仅支持 JPG / PNG / WebP 格式的集赞截图',
+        field: 'shareScreenshotDataUrl',
+      };
     }
     shareScreenshotDataUrl = body.shareScreenshotDataUrl;
   }
@@ -147,8 +157,22 @@ export function validateLeadPayload(
   const nickname =
     typeof body.nickname === 'string' ? body.nickname.trim().slice(0, 20) : undefined;
 
+  const campaignVersion =
+    typeof body.campaignVersion === 'string' && body.campaignVersion.trim()
+      ? body.campaignVersion.trim().slice(0, 40)
+      : CAMPAIGN_CONFIG.campaignVersion;
+
+  const consentVersion =
+    typeof body.consentVersion === 'string' && body.consentVersion.trim()
+      ? body.consentVersion.trim().slice(0, 40)
+      : CAMPAIGN_CONFIG.consentVersion;
+
   if (body.consentAccepted !== true) {
-    return { ok: false, error: '请阅读并勾选同意活动规则与个人信息保护告知', field: 'consentAccepted' };
+    return {
+      ok: false,
+      error: '请阅读并勾选同意活动规则与个人信息保护告知',
+      field: 'consentAccepted',
+    };
   }
 
   return {
@@ -168,6 +192,8 @@ export function validateLeadPayload(
       jumpPath,
       shareScreenshotDataUrl,
       nickname,
+      campaignVersion,
+      consentVersion,
       consentAccepted: true,
     },
   };
@@ -203,6 +229,22 @@ export function validateJumpEventPayload(
       jumpIndex,
     },
   };
+}
+
+export function validateVerifyPrizePayload(
+  raw: unknown,
+): ValidationResult<{ action: 'verify' | 'unverify'; note?: string }> | ValidationError {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, error: '核销参数格式不正确' };
+  }
+  const body = raw as Record<string, unknown>;
+  const action = body.action;
+  if (action !== 'verify' && action !== 'unverify') {
+    return { ok: false, error: 'action 必须为 verify 或 unverify' };
+  }
+  const note =
+    typeof body.note === 'string' ? body.note.trim().slice(0, 120) : undefined;
+  return { ok: true, data: { action, note } };
 }
 
 /**

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
-import { QUIZ_QUESTIONS } from '../../shared/quizConfig.ts';
-import type { SheepTypeId } from '../../shared/types.ts';
+import { QUIZ_QUESTIONS } from '../../../../shared/quizConfig.ts';
+import type { SheepTypeId } from '../../../../shared/types.ts';
 
 interface QuizPageProps {
   stepIndex: number; // 1 ~ 6

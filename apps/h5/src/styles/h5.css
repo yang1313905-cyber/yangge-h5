@@ -65,13 +65,8 @@ textarea {
   position: relative;
 }
 
-.phone-frame.admin-wide {
-  max-width: 960px;
-  border-radius: 26px;
-}
-
 .desktop-sidebar {
-  width: 310px;
+  width: 300px;
   position: sticky;
   top: 20px;
   display: flex;
@@ -189,7 +184,6 @@ textarea {
   background: var(--honda-red-soft);
 }
 
-/* 顶部品牌条 */
 .brand-header {
   display: flex;
   align-items: center;
@@ -279,7 +273,6 @@ textarea {
   color: var(--honda-red);
 }
 
-/* 页面内容容器 */
 .page-body {
   flex: 1;
   padding: 16px 16px 26px;
@@ -297,7 +290,6 @@ textarea {
   }
 }
 
-/* 按钮系统 */
 .btn-primary {
   width: 100%;
   border: none;
@@ -369,7 +361,6 @@ textarea {
   box-shadow: 0 10px 22px rgba(20, 26, 41, 0.22);
 }
 
-/* 通用卡片 */
 .card {
   background: var(--cream-card);
   border-radius: var(--radius-lg);
@@ -382,7 +373,6 @@ textarea {
   margin-top: 14px;
 }
 
-/* Home 封面页 */
 .hero-banner {
   position: relative;
   border-radius: 26px;
@@ -550,7 +540,6 @@ textarea {
   color: #dce3f2;
 }
 
-/* Quiz 答题页 */
 .quiz-progress-box {
   margin-bottom: 14px;
 }
@@ -692,7 +681,6 @@ textarea {
   margin-top: 16px;
 }
 
-/* 结果解签加载态 */
 .analyzing-screen {
   min-height: 460px;
   display: flex;
@@ -727,7 +715,6 @@ textarea {
   }
 }
 
-/* Result 结果页 */
 .result-hero-card {
   background: #fff;
   border-radius: 26px;
@@ -933,7 +920,6 @@ textarea {
   color: #9ba7c2;
 }
 
-/* Share 海报集赞页 */
 .poster-preview-box {
   background: #fff;
   border-radius: 22px;
@@ -961,7 +947,6 @@ textarea {
   margin: 10px 0;
 }
 
-/* Lead 留资表单页 */
 .form-group {
   margin-bottom: 13px;
 }
@@ -1061,7 +1046,6 @@ textarea {
   margin-bottom: 12px;
 }
 
-/* Success 凭证页 */
 .voucher-card {
   background: linear-gradient(145deg, #e60012 0%, #b3000f 100%);
   color: #fff;
@@ -1086,7 +1070,6 @@ textarea {
   color: #ffe28c;
 }
 
-/* 公众号推文模拟页 */
 .wechat-article {
   background: #fff;
   border-radius: 20px;
@@ -1116,7 +1099,6 @@ textarea {
   font-weight: 700;
 }
 
-/* 弹窗 */
 .modal-mask {
   position: fixed;
   inset: 0;
@@ -1139,55 +1121,12 @@ textarea {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
 }
 
-/* 移动端底部简洁验收导航条 */
-.mobile-demo-footer {
+.mobile-brand-footer {
   display: none;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
   background: #fff;
   border-top: 1px solid var(--line);
   font-size: 11px;
-}
-
-/* Admin 表格 */
-.admin-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.admin-stat-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px;
-}
-
-.admin-table-wrap {
-  overflow-x: auto;
-  background: #fff;
-  border-radius: 18px;
-  border: 1px solid var(--line);
-}
-
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
-}
-
-.admin-table th,
-.admin-table td {
-  padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1px solid #f2e8dc;
-  white-space: nowrap;
-}
-
-.admin-table th {
-  background: #fff7ec;
-  font-weight: 800;
-  color: var(--ink-muted);
 }
 
 @media (max-width: 860px) {
@@ -1206,7 +1145,7 @@ textarea {
     box-shadow: none;
   }
 
-  .mobile-demo-footer {
+  .mobile-brand-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;

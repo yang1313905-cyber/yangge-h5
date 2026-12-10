@@ -1,5 +1,5 @@
 import React from 'react';
-import type { QuizScoreResult } from '../../shared/types.ts';
+import type { QuizScoreResult } from '../../../../shared/types.ts';
 
 interface RadarBarsProps {
   dimensions: QuizScoreResult['dimensions'];

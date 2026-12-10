@@ -1,6 +1,6 @@
 import { ShieldCheck, X } from 'lucide-react';
 import React from 'react';
-import { CAMPAIGN_CONFIG } from '../../shared/quizConfig.ts';
+import { CAMPAIGN_CONFIG } from '../../../../shared/quizConfig.ts';
 
 interface RulesModalProps {
   open: boolean;
@@ -88,10 +88,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
               }}
             >
               <ShieldCheck size={15} />
-              三、个人信息保护与授权说明
+              三、个人信息保护与授权说明（版本 {CAMPAIGN_CONFIG.consentVersion}）
             </div>
             <div style={{ fontSize: 12, color: '#6b4d2a', lineHeight: 1.55 }}>
-              您提交的姓名、手机号、所在城市、意向门店及意向车型信息，仅用于本次活动周边奖品发放核验、试驾品鉴预约联系及羊年限定车型资讯推送。我们严格保护您的个人隐私，未经您同意不会向无关第三方共享。
+              您提交的姓名、手机号、所在城市、意向门店及意向车型信息，仅用于本次活动周边奖品发放核验、试驾品鉴预约联系及羊年限定车型资讯推送，数据保存至活动结束与发奖核验完成后 90 日内清理或匿名化处理。未经您同意不会向无关第三方共享。
             </div>
           </div>
 

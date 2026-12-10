@@ -13,14 +13,14 @@ import {
   CITY_DEALER_LIST,
   SHEEP_PERSONAS,
   VEHICLE_MODEL_OPTIONS,
-} from '../../shared/quizConfig.ts';
+} from '../../../../shared/quizConfig.ts';
 import type {
   CampaignStatusResponse,
   LeadIntent,
-  LeadRecord,
+  PublicLeadReceipt,
   SheepTypeId,
-} from '../../shared/types.ts';
-import { submitLead } from '../api/client.ts';
+} from '../../../../shared/types.ts';
+import { submitLead } from '../api/h5Client.ts';
 
 interface LeadPageProps {
   sessionId: string;
@@ -33,7 +33,7 @@ interface LeadPageProps {
   onOpenRules: () => void;
   onBackShare: () => void;
   onSubmitSuccess: (
-    lead: LeadRecord,
+    receipt: PublicLeadReceipt,
     message: string,
     updatedStatus: CampaignStatusResponse,
   ) => void;
@@ -111,7 +111,8 @@ export const LeadPage: React.FC<LeadPageProps> = ({
   const [vehicleModel, setVehicleModel] = useState(persona.vehicle.modelName);
   const [intents, setIntents] = useState<LeadIntent[]>(['prize_claim', 'test_ride']);
   const [screenshotDataUrl, setScreenshotDataUrl] = useState<string | null>(null);
-  const [consentAccepted, setConsentAccepted] = useState(true);
+  // 遵循个人信息保护法：由用户主动勾选同意，禁止默认勾选
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -170,7 +171,7 @@ export const LeadPage: React.FC<LeadPageProps> = ({
       return;
     }
     if (!consentAccepted) {
-      setErrorMsg('请先勾选同意《活动规则与个人信息保护告知》');
+      setErrorMsg('请先阅读并主动勾选同意《活动规则与个人信息保护告知》');
       return;
     }
 
@@ -191,6 +192,8 @@ export const LeadPage: React.FC<LeadPageProps> = ({
         jumpPath: [...jumpPath, 'success'],
         shareScreenshotDataUrl: screenshotDataUrl,
         nickname,
+        campaignVersion: CAMPAIGN_CONFIG.campaignVersion,
+        consentVersion: CAMPAIGN_CONFIG.consentVersion,
         consentAccepted: true,
       });
 
@@ -476,7 +479,7 @@ export const LeadPage: React.FC<LeadPageProps> = ({
             id="lead-consent-checkbox"
           />
           <span>
-            我已阅读并同意{' '}
+            我已阅读并主动同意{' '}
             <button
               type="button"
               onClick={onOpenRules}
@@ -492,7 +495,7 @@ export const LeadPage: React.FC<LeadPageProps> = ({
             >
               《活动规则与个人信息保护告知》
             </button>
-            ，授权新大洲本田及授权门店就周边发放与试驾品鉴与我联系。
+            ，授权新大洲本田及所选授权门店就周边发放与试驾品鉴与我联系。
           </span>
         </label>
 

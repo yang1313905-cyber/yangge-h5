@@ -9,8 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../shared/quizConfig.ts';
-import type { CampaignStatusResponse, QuizScoreResult, SheepTypeId } from '../../shared/types.ts';
+import { CAMPAIGN_CONFIG, SHEEP_PERSONAS } from '../../../../shared/quizConfig.ts';
+import type { CampaignStatusResponse, QuizScoreResult, SheepTypeId } from '../../../../shared/types.ts';
 import { RadarBars } from '../components/RadarBars.tsx';
 
 interface ResultPageProps {
@@ -171,6 +171,7 @@ export const ResultPage: React.FC<ResultPageProps> = ({
           <img
             src={CAMPAIGN_CONFIG.prizeImageUrl}
             alt={CAMPAIGN_CONFIG.prizeName}
+            loading="lazy"
             style={{
               width: 64,
               height: 50,

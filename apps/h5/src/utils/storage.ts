@@ -1,11 +1,12 @@
-import type { LeadRecord, SheepTypeId } from '../../shared/types.ts';
+import type { LeadRecord, PublicLeadReceipt, SheepTypeId } from '../../../../shared/types.ts';
 
 const STORAGE_KEYS = {
   sessionId: 'sdh_yangge_session_id',
   answers: 'sdh_yangge_answers',
   nickname: 'sdh_yangge_nickname',
   jumpPath: 'sdh_yangge_jump_path',
-  lastLead: 'sdh_yangge_last_lead',
+  lastReceipt: 'sdh_yangge_last_receipt',
+  receiptTokens: 'sdh_yangge_receipt_tokens',
   localLeads: 'sdh_yangge_offline_leads',
   localJumps: 'sdh_yangge_offline_jumps',
 } as const;
@@ -92,20 +93,47 @@ export function saveJumpPath(path: string[]): void {
   safeSet(STORAGE_KEYS.jumpPath, JSON.stringify(path.slice(-30)));
 }
 
-export function loadLastLead(): LeadRecord | null {
-  const raw = safeGet(STORAGE_KEYS.lastLead);
+export function loadLastReceipt(): PublicLeadReceipt | null {
+  const raw = safeGet(STORAGE_KEYS.lastReceipt);
   if (!raw) {
     return null;
   }
   try {
-    return JSON.parse(raw) as LeadRecord;
+    return JSON.parse(raw) as PublicLeadReceipt;
   } catch {
     return null;
   }
 }
 
-export function saveLastLead(lead: LeadRecord): void {
-  safeSet(STORAGE_KEYS.lastLead, JSON.stringify(lead));
+export function saveLastReceipt(receipt: PublicLeadReceipt): void {
+  safeSet(STORAGE_KEYS.lastReceipt, JSON.stringify(receipt));
+}
+
+export function saveReceiptToken(leadNo: string, receiptToken: string): void {
+  const raw = safeGet(STORAGE_KEYS.receiptTokens);
+  let map: Record<string, string> = {};
+  if (raw) {
+    try {
+      map = JSON.parse(raw) as Record<string, string>;
+    } catch {
+      map = {};
+    }
+  }
+  map[leadNo] = receiptToken;
+  safeSet(STORAGE_KEYS.receiptTokens, JSON.stringify(map));
+}
+
+export function loadReceiptToken(leadNo: string): string | null {
+  const raw = safeGet(STORAGE_KEYS.receiptTokens);
+  if (!raw) {
+    return null;
+  }
+  try {
+    const map = JSON.parse(raw) as Record<string, string>;
+    return typeof map[leadNo] === 'string' ? map[leadNo] : null;
+  } catch {
+    return null;
+  }
 }
 
 export function loadOfflineLeads(): LeadRecord[] {
