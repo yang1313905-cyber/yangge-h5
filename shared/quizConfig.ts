@@ -17,6 +17,9 @@ export const SHEEP_TYPE_ORDER: readonly SheepTypeId[] = [
  * 活动核心配置（可按 12 月 28 日最终定稿一键修改奖品、名额、公众号与车型信息）
  */
 export const CAMPAIGN_CONFIG: CampaignPrizeConfig = {
+  campaignId: 'sdh-yangge-2027',
+  campaignVersion: '2027-v1',
+  consentVersion: '2027-privacy-v1',
   prizeName: '新大洲本田限量黑色抽绳包',
   totalQuota: 100,
   likesRequired: 10,
