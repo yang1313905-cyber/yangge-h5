@@ -218,9 +218,9 @@ export const LeadPage: React.FC<LeadPageProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <img
-            src={persona.avatarUrl}
+            src={`./images/yangge/4k/${sheepType}.png`}
             alt={persona.name}
-            style={{ width: 58, height: 58, borderRadius: 14, objectFit: 'cover' }}
+            style={{ width: 58, height: 58, objectFit: 'cover', objectPosition: 'top' }}
           />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 11, color: '#ffe08a', fontWeight: 800 }}>

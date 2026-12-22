@@ -1,10 +1,11 @@
+import { CAMPAIGN_CONFIG, QUIZ_QUESTIONS } from '../../../../shared/quizConfig.ts';
 import type { LeadRecord, PublicLeadReceipt, SheepTypeId } from '../../../../shared/types.ts';
 
 const STORAGE_KEYS = {
   sessionId: 'sdh_yangge_session_id',
-  answers: 'sdh_yangge_answers',
+  answers: `sdh_yangge_answers_${CAMPAIGN_CONFIG.campaignVersion}`,
   nickname: 'sdh_yangge_nickname',
-  jumpPath: 'sdh_yangge_jump_path',
+  jumpPath: `sdh_yangge_jump_path_${CAMPAIGN_CONFIG.campaignVersion}`,
   lastReceipt: 'sdh_yangge_last_receipt',
   receiptTokens: 'sdh_yangge_receipt_tokens',
   localLeads: 'sdh_yangge_offline_leads',
@@ -37,14 +38,18 @@ export function getOrCreateSessionId(): string {
   return id;
 }
 
+export function emptyAnswers(): (SheepTypeId | null)[] {
+  return QUIZ_QUESTIONS.map(() => null);
+}
+
 export function loadAnswers(): (SheepTypeId | null)[] {
   const raw = safeGet(STORAGE_KEYS.answers);
   if (!raw) {
-    return [null, null, null, null, null, null];
+    return emptyAnswers();
   }
   try {
     const parsed = JSON.parse(raw) as unknown;
-    if (Array.isArray(parsed) && parsed.length === 6) {
+    if (Array.isArray(parsed) && parsed.length === QUIZ_QUESTIONS.length) {
       return parsed.map((item) =>
         item === 'vibe' || item === 'explorer' || item === 'racer' || item === 'steady'
           ? item
@@ -54,15 +59,11 @@ export function loadAnswers(): (SheepTypeId | null)[] {
   } catch {
     // ignore
   }
-  return [null, null, null, null, null, null];
+  return emptyAnswers();
 }
 
 export function saveAnswers(answers: (SheepTypeId | null)[]): void {
   safeSet(STORAGE_KEYS.answers, JSON.stringify(answers));
-}
-
-export function clearQuizProgress(): void {
-  safeSet(STORAGE_KEYS.answers, JSON.stringify([null, null, null, null, null, null]));
 }
 
 export function loadNickname(): string {

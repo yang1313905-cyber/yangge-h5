@@ -16,7 +16,9 @@ import {
   saveReceiptToken,
 } from '../utils/storage.ts';
 
-let offlineFallbackActive = false;
+// GitHub Pages 预览只使用本机数据，避免把表单和埋点发到账号根域的 /api。
+const isPagesPreview = typeof location !== 'undefined' && location.hostname.endsWith('.github.io');
+let offlineFallbackActive = isPagesPreview;
 
 function isJsonResponse(res: Response): boolean {
   const ct = res.headers.get('content-type') ?? '';
@@ -92,6 +94,7 @@ function submitLeadOffline(payload: LeadSubmissionPayload): LeadSubmitResponse {
       vehicleModel: payload.vehicleModel,
       intents: payload.intents,
       answers: payload.answers,
+      campaignVersion: payload.campaignVersion ?? CAMPAIGN_CONFIG.campaignVersion,
       jumpCount: Math.max(prev.jumpCount, payload.jumpCount),
       jumpPath: payload.jumpPath,
       hasScreenshot: prev.hasScreenshot || Boolean(payload.shareScreenshotDataUrl),
@@ -162,6 +165,7 @@ function submitLeadOffline(payload: LeadSubmissionPayload): LeadSubmitResponse {
 }
 
 export async function fetchCampaignStatus(): Promise<CampaignStatusResponse> {
+  if (isPagesPreview) return buildOfflineCampaignStatus();
   try {
     const res = await fetch('/api/campaign/status');
     if (!res.ok || !isJsonResponse(res)) {

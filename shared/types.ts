@@ -12,27 +12,23 @@ export type JumpStageId =
 export interface QuizOption {
   id: 'A' | 'B' | 'C' | 'D';
   label: string;
+  /** 主类型也用来标识该题选中的选项，愿望题中表示愿望对应的羊格。 */
   sheepType: SheepTypeId;
-  traitHint: string;
+  secondaryType?: SheepTypeId;
 }
 
 export interface QuizQuestion {
   id: number;
   tag: string;
   title: string;
-  subtitle: string;
+  tieBreakOnly?: boolean;
   options: [QuizOption, QuizOption, QuizOption, QuizOption];
 }
 
 export interface VehicleProfile {
   modelCode: string;
   modelName: string;
-  editionTag: string;
   category: string;
-  tagline: string;
-  highlights: string[];
-  matchReason: string;
-  accentColor: string;
 }
 
 export interface SheepPersona {
@@ -41,16 +37,9 @@ export interface SheepPersona {
   mbtiCode: string;
   badgeTitle: string;
   shortTags: string[];
-  avatarUrl: string;
+  quote: string;
+  description: string[];
   themeColor: string;
-  softBg: string;
-  fortuneTitle: string;
-  fortunePoem: string;
-  fortuneDesc: string;
-  personalityDesc: string;
-  bestPartnerId: SheepTypeId;
-  bestPartnerNote: string;
-  shareCopy: string;
   dimensionBase: {
     style: number; // 颜值美学力
     adventure: number; // 破风探索欲
@@ -62,6 +51,8 @@ export interface SheepPersona {
 
 export interface QuizScoreResult {
   winner: SheepTypeId;
+  wishLabel?: string;
+  /** 各羊格的人格积分，不包含平局裁决。 */
   counts: Record<SheepTypeId, number>;
   isTieBroken: boolean;
   tieBreakerQuestionId: number | null;

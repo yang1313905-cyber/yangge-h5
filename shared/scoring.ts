@@ -1,19 +1,10 @@
-import { SHEEP_PERSONAS, SHEEP_TYPE_ORDER } from './quizConfig.ts';
+import { QUIZ_QUESTIONS, SHEEP_PERSONAS, SHEEP_TYPE_ORDER } from './quizConfig.ts';
 import type { QuizScoreResult, SheepTypeId } from './types.ts';
 
-/**
- * 严格对称的羊格计分引擎：
- * 1. 统计 6 道题对应 4 种羊格的得票数；
- * 2. 得票最高者胜出；
- * 3. 若最高票出现平局（如 3-3、2-2-1-1、2-2-2-0），从压轴第 6 题往前追溯，
- *    第一个落在最高票并列集合中的选项一锤定音。
- *
- * 数学保证：该裁决函数在 S4 全对称置换群下严格等变，
- * 在 4^6 = 4,096 种等概率答卷组合中，4 种羊格各自严格精确出现 1,024 次（零偏置）。
- */
+/** 人格题主类型得 3 分、副类型得 1 分。愿望只在最高分并列时参与裁决。 */
 export function calculateSheepScore(answers: readonly SheepTypeId[]): QuizScoreResult {
-  if (answers.length === 0) {
-    throw new Error('至少需要提供 1 道题的作答结果');
+  if (answers.length !== QUIZ_QUESTIONS.length) {
+    throw new Error(`需要完整回答 ${QUIZ_QUESTIONS.length} 道题`);
   }
 
   const counts: Record<SheepTypeId, number> = {
@@ -23,41 +14,42 @@ export function calculateSheepScore(answers: readonly SheepTypeId[]): QuizScoreR
     steady: 0,
   };
 
-  for (const ans of answers) {
-    if (!(ans in counts)) {
-      throw new Error(`非法的羊格选项值: ${String(ans)}`);
+  let wishLabel: string | undefined;
+  for (const [index, question] of QUIZ_QUESTIONS.entries()) {
+    // 每题内主类型唯一，同一主类型在不同题的副分归属可能不同。
+    const option = question.options.find(item => item.sheepType === answers[index]);
+    if (!option) {
+      throw new Error(`第 ${question.id} 题的羊格选项无效`);
     }
-    counts[ans] += 1;
+    if (question.tieBreakOnly) {
+      wishLabel = option.label;
+      continue;
+    }
+    counts[option.sheepType] += 3;
+    if (option.secondaryType) counts[option.secondaryType] += 1;
   }
 
-  let maxScore = 0;
-  for (const id of SHEEP_TYPE_ORDER) {
-    if (counts[id] > maxScore) {
-      maxScore = counts[id];
-    }
-  }
-
+  const maxScore = Math.max(...Object.values(counts));
   const tiedTypes = SHEEP_TYPE_ORDER.filter((id) => counts[id] === maxScore);
 
   let winner: SheepTypeId = tiedTypes[0];
-  let isTieBroken = false;
+  const isTieBroken = tiedTypes.length > 1;
   let tieBreakerQuestionId: number | null = null;
 
-  if (tiedTypes.length > 1) {
-    isTieBroken = true;
-    const tiedSet = new Set<SheepTypeId>(tiedTypes);
+  if (isTieBroken) {
+    // 优先用 Q5。愿望未命中并列者时，沿用从 Q4 向前找主类型的规则。
     for (let i = answers.length - 1; i >= 0; i -= 1) {
       const candidate = answers[i];
-      if (tiedSet.has(candidate)) {
+      if (tiedTypes.includes(candidate)) {
         winner = candidate;
-        tieBreakerQuestionId = i + 1;
+        tieBreakerQuestionId = QUIZ_QUESTIONS[i].id;
         break;
       }
     }
   }
 
   const persona = SHEEP_PERSONAS[winner];
-  const total = answers.length;
+  const total = Object.values(counts).reduce((sum, points) => sum + points, 0);
   // 根据用户实际答题分布微调四维能力分（区间控制在 65~99，观感饱满且反映个体差异）
   const clamp = (val: number) => Math.max(65, Math.min(99, Math.round(val)));
 
@@ -89,6 +81,7 @@ export function calculateSheepScore(answers: readonly SheepTypeId[]): QuizScoreR
 
   return {
     winner,
+    wishLabel,
     counts,
     isTieBroken,
     tieBreakerQuestionId,

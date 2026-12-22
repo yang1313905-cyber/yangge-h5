@@ -1,6 +1,6 @@
 import { ShieldCheck, X } from 'lucide-react';
 import React from 'react';
-import { CAMPAIGN_CONFIG } from '../../../../shared/quizConfig.ts';
+import { CAMPAIGN_CONFIG, QUIZ_QUESTIONS } from '../../../../shared/quizConfig.ts';
 
 interface RulesModalProps {
   open: boolean;
@@ -50,7 +50,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
           <p style={{ marginTop: 0 }}>
             <strong>一、活动参与方式</strong>
             <br />
-            1. 参与新大洲本田 2027 丁未羊年「羊格」趣味测试，完成 6 道测试题即可生成您的专属羊格报告、2027 新年运势签与本命推荐车型。
+            1. 参与新大洲本田 2027 丁未羊年「羊格」趣味测试，完成 {QUIZ_QUESTIONS.length} 道测试题即可生成您的专属羊格报告与推荐车型。
             <br />
             2. 保存专属羊格海报并转发至微信朋友圈，累计集满{' '}
             <strong style={{ color: '#E60012' }}>{CAMPAIGN_CONFIG.likesRequired} 个赞</strong>，同时完成活动页面留资登记。

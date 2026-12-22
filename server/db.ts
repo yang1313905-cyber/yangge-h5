@@ -17,6 +17,16 @@ import type {
 import { timingSafeStringEqual } from './auth.ts';
 import { maskPhone } from './validation.ts';
 
+// 历史记录只保存了计分 ID，按提交版本还原当时显示的名称。
+const firstEditionNames: Record<SheepTypeId, string> = {
+  vibe: '颜控漫游羊', explorer: '破风领航羊', racer: '疾风先锋羊', steady: '稳健享乐羊',
+};
+
+function recordedName(row: LeadDbRow) {
+  const id = row.sheep_type;
+  return (row.campaign_version === '2027-v1' ? firstEditionNames[id] : SHEEP_PERSONAS[id]?.name) ?? id;
+}
+
 interface LeadDbRow {
   id: number;
   lead_no: string;
@@ -147,7 +157,7 @@ export class CampaignDatabase {
       ['verified_at', 'TEXT'],
       ['verified_by', 'TEXT'],
       ['verify_note', 'TEXT'],
-      ['campaign_version', `TEXT NOT NULL DEFAULT '${CAMPAIGN_CONFIG.campaignVersion}'`],
+      ['campaign_version', "TEXT NOT NULL DEFAULT '2027-v1'"],
       ['consent_version', `TEXT NOT NULL DEFAULT '${CAMPAIGN_CONFIG.consentVersion}'`],
       ['consent_at', `TEXT NOT NULL DEFAULT ''`],
     ];
@@ -163,7 +173,6 @@ export class CampaignDatabase {
     const intents = JSON.parse(row.intents_json) as LeadIntent[];
     const answers = JSON.parse(row.answers_json) as SheepTypeId[];
     const jumpPath = JSON.parse(row.jump_path_json) as string[];
-    const persona = SHEEP_PERSONAS[row.sheep_type];
 
     return {
       id: row.id,
@@ -176,7 +185,7 @@ export class CampaignDatabase {
       city: row.city,
       dealer: row.dealer,
       sheepType: row.sheep_type,
-      sheepName: persona ? persona.name : row.sheep_type,
+      sheepName: recordedName(row),
       vehicleModel: row.vehicle_model,
       intents,
       answers,
@@ -198,7 +207,6 @@ export class CampaignDatabase {
 
   private mapPublicReceipt(row: LeadDbRow): PublicLeadReceipt {
     const intents = JSON.parse(row.intents_json) as LeadIntent[];
-    const persona = SHEEP_PERSONAS[row.sheep_type];
     return {
       leadNo: row.lead_no,
       name: row.name,
@@ -206,7 +214,7 @@ export class CampaignDatabase {
       city: row.city,
       dealer: row.dealer,
       sheepType: row.sheep_type,
-      sheepName: persona ? persona.name : row.sheep_type,
+      sheepName: recordedName(row),
       vehicleModel: row.vehicle_model,
       intents,
       hasScreenshot: Boolean(row.screenshot_data_url),

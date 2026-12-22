@@ -5,13 +5,10 @@ import type {
   CampaignStatusResponse,
   JumpStageId,
   PublicLeadReceipt,
-  QuizScoreResult,
   SheepTypeId,
 } from '../../../shared/types.ts';
 import { fetchCampaignStatus, trackJumpEvent } from './api/h5Client.ts';
-import { BrandHeader } from './components/BrandHeader.tsx';
 import { RulesModal } from './components/RulesModal.tsx';
-import { ArticlePage } from './pages/ArticlePage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LeadPage } from './pages/LeadPage.tsx';
 import { QuizPage } from './pages/QuizPage.tsx';
@@ -19,7 +16,7 @@ import { ResultPage } from './pages/ResultPage.tsx';
 import { SharePage } from './pages/SharePage.tsx';
 import { SuccessPage } from './pages/SuccessPage.tsx';
 import {
-  clearQuizProgress,
+  emptyAnswers,
   getOrCreateSessionId,
   loadAnswers,
   loadJumpPath,
@@ -28,7 +25,6 @@ import {
   saveAnswers,
   saveJumpPath,
   saveLastReceipt,
-  saveNickname,
 } from './utils/storage.ts';
 
 type ParsedRoute =
@@ -102,22 +98,18 @@ export const App: React.FC = () => {
     return parseHashRoute(window.location.hash);
   });
   const [answers, setAnswers] = useState<(SheepTypeId | null)[]>(() => loadAnswers());
-  const [nickname, setNickname] = useState<string>(() => loadNickname());
+  const [nickname] = useState<string>(() => loadNickname());
   const [jumpPath, setJumpPath] = useState<string[]>(() => loadJumpPath());
   const [lastReceipt, setLastReceipt] = useState<PublicLeadReceipt | null>(() => loadLastReceipt());
   const [submitNotice, setSubmitNotice] = useState<string>('');
   const [campaignStatus, setCampaignStatus] = useState<CampaignStatusResponse | null>(null);
   const [rulesOpen, setRulesOpen] = useState<boolean>(false);
-  const [skipResultAnim, setSkipResultAnim] = useState<boolean>(false);
 
   const prevStageRef = useRef<string>('direct');
   const lastTrackedTokenRef = useRef<string>('');
   const jumpPathRef = useRef<string[]>(jumpPath);
 
-  const navigate = useCallback((nextHash: string, options?: { skipAnim?: boolean }) => {
-    if (options?.skipAnim !== undefined) {
-      setSkipResultAnim(options.skipAnim);
-    }
+  const navigate = useCallback((nextHash: string) => {
     if (window.location.hash === nextHash) {
       setRoute(parseHashRoute(nextHash));
     } else {
@@ -127,8 +119,9 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const onHashChange = () => {
-      setRoute(parseHashRoute(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const next = parseHashRoute(window.location.hash);
+      window.scrollTo(0, 0);
+      setRoute(next);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -171,29 +164,27 @@ export const App: React.FC = () => {
     return answers.filter((item): item is SheepTypeId => item !== null);
   }, [answers]);
 
-  const computedScore = useMemo<QuizScoreResult | null>(() => {
+  const computedScore = useMemo(() => {
     if (completedAnswers.length === QUIZ_QUESTIONS.length) {
       return calculateSheepScore(completedAnswers);
     }
     return null;
   }, [completedAnswers]);
 
-  const getScoreForSheepType = useCallback(
-    (targetType: SheepTypeId): QuizScoreResult => {
-      if (computedScore && computedScore.winner === targetType) {
-        return computedScore;
+  // 只预热下一屏，不让首屏请求整张设计板或未命中的结果图。
+  useEffect(() => {
+    const step = route.stage === 'quiz' ? route.step : 0;
+    if (route.stage === 'quiz' && step === QUIZ_QUESTIONS.length && computedScore) {
+      new Image().src = './images/yangge/4k/' + computedScore.winner + '.png';
+    } else if (step < QUIZ_QUESTIONS.length && ['home', 'article', 'quiz'].includes(route.stage)) {
+      const next = `./images/yangge/4k/q${step + 1}`;
+      for (const suffix of ['.webp', '-selected.webp']) {
+        const image = new Image();
+        image.fetchPriority = 'low';
+        image.src = next + suffix;
       }
-      return calculateSheepScore([
-        targetType,
-        targetType,
-        targetType,
-        targetType,
-        targetType,
-        targetType,
-      ]);
-    },
-    [computedScore],
-  );
+    }
+  }, [route, computedScore]);
 
   const handleSelectAnswer = (questionIndex: number, sheepType: SheepTypeId) => {
     setAnswers((prev) => {
@@ -204,29 +195,23 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleChangeNickname = (val: string) => {
-    setNickname(val);
-    saveNickname(val);
-  };
-
   const handleStartQuiz = () => {
     const firstUnanswered = answers.findIndex((a) => a === null);
     const targetStep = firstUnanswered === -1 ? 1 : firstUnanswered + 1;
     navigate(`#/quiz/${targetStep}`);
   };
 
-  const handleFinishQuiz = () => {
-    const finalAnswers = answers.filter((a): a is SheepTypeId => a !== null);
-    if (finalAnswers.length < QUIZ_QUESTIONS.length) {
-      return;
-    }
-    const result = calculateSheepScore(finalAnswers);
-    navigate(`#/result/${result.winner}`, { skipAnim: false });
+  const handleContinue = () => {
+    if (route.stage !== 'quiz' || !answers[route.step - 1]) return;
+    if (route.step < QUIZ_QUESTIONS.length) navigate(`#/quiz/${route.step + 1}`);
+    else if (computedScore) navigate(`#/result/${computedScore.winner}`);
+    else handleStartQuiz();
   };
 
   const handleRetakeQuiz = () => {
-    clearQuizProgress();
-    setAnswers([null, null, null, null, null, null]);
+    const cleared = emptyAnswers();
+    saveAnswers(cleared);
+    setAnswers(cleared);
     jumpPathRef.current = [];
     setJumpPath([]);
     saveJumpPath([]);
@@ -254,71 +239,50 @@ export const App: React.FC = () => {
   const mainJumpStep = getMainStepIndex(route.stage);
   const totalRouteJumps = Math.max(0, jumpPath.length - 1);
 
-  return (
-    <div className="stage-shell">
-      <main className="phone-frame">
-        <BrandHeader
-          onLogoClick={() => navigate('#/home')}
-          onOpenRules={() => setRulesOpen(true)}
+  if (route.stage === 'home' || route.stage === 'article') {
+    return <main className="art-stage"><HomePage onStartQuiz={handleStartQuiz} /></main>;
+  }
+
+  if (route.stage === 'quiz') {
+    return (
+      <main className="art-stage">
+        <QuizPage
+          key={route.step}
+          stepIndex={route.step}
+          selected={answers[route.step - 1]}
+          onSelectAnswer={handleSelectAnswer}
+          onContinue={handleContinue}
         />
+      </main>
+    );
+  }
 
-        {route.stage === 'article' && (
-          <ArticlePage onEnterH5={() => navigate('#/home')} />
-        )}
+  if (route.stage === 'result' || route.stage === 'share') {
+    const wishLabel = computedScore?.winner === route.sheepType ? computedScore.wishLabel : undefined;
+    if (route.stage === 'share') {
+      return (
+        <main className="art-stage share-stage">
+          <SharePage key={route.sheepType} sheepType={route.sheepType} wishLabel={wishLabel} />
+        </main>
+      );
+    }
+    return (
+      <main className="art-stage">
+        <ResultPage
+          key={route.sheepType}
+          sheepType={route.sheepType}
+          wishLabel={wishLabel}
+          onShare={() => navigate(`#/share/${route.sheepType}`)}
+          onDirectLead={() => navigate(`#/lead/${route.sheepType}`)}
+          onRetakeQuiz={handleRetakeQuiz}
+        />
+      </main>
+    );
+  }
 
-        {route.stage === 'home' && (
-          <HomePage
-            campaignStatus={campaignStatus}
-            hasInProgressQuiz={completedAnswers.length > 0 && completedAnswers.length < QUIZ_QUESTIONS.length}
-            onStartQuiz={handleStartQuiz}
-          />
-        )}
-
-        {route.stage === 'quiz' && (
-          <QuizPage
-            stepIndex={route.step}
-            answers={answers}
-            onSelectAnswer={handleSelectAnswer}
-            onPrevStep={() => {
-              if (route.step <= 1) {
-                navigate('#/home');
-              } else {
-                navigate(`#/quiz/${route.step - 1}`);
-              }
-            }}
-            onNextStep={() => {
-              if (route.step < QUIZ_QUESTIONS.length) {
-                navigate(`#/quiz/${route.step + 1}`);
-              }
-            }}
-            onFinishQuiz={handleFinishQuiz}
-          />
-        )}
-
-        {route.stage === 'result' && (
-          <ResultPage
-            sheepType={route.sheepType}
-            scoreResult={getScoreForSheepType(route.sheepType)}
-            campaignStatus={campaignStatus}
-            skipAnalyzing={skipResultAnim}
-            onGoSharePoster={() => navigate(`#/share/${route.sheepType}`)}
-            onDirectLead={() => navigate(`#/lead/${route.sheepType}`)}
-            onRetakeQuiz={handleRetakeQuiz}
-          />
-        )}
-
-        {route.stage === 'share' && (
-          <SharePage
-            sheepType={route.sheepType}
-            scoreResult={getScoreForSheepType(route.sheepType)}
-            nickname={nickname}
-            campaignStatus={campaignStatus}
-            onChangeNickname={handleChangeNickname}
-            onBackResult={() => navigate(`#/result/${route.sheepType}`, { skipAnim: true })}
-            onGoLead={() => navigate(`#/lead/${route.sheepType}`)}
-          />
-        )}
-
+  return (
+    <>
+      <main className="registration">
         {route.stage === 'lead' && (
           <LeadPage
             sessionId={sessionId}
@@ -351,22 +315,9 @@ export const App: React.FC = () => {
             onRetakeQuiz={handleRetakeQuiz}
           />
         )}
-
-        <footer className="mobile-brand-footer">
-          <span style={{ color: 'var(--ink-muted)', fontWeight: 700 }}>
-            HONDA 新大洲本田 · 2027 羊格测试
-          </span>
-          <button
-            type="button"
-            className="icon-pill-btn"
-            onClick={() => setRulesOpen(true)}
-          >
-            活动规则
-          </button>
-        </footer>
       </main>
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
-    </div>
+    </>
   );
 };

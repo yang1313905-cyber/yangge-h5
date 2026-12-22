@@ -14,7 +14,11 @@ const ALLOWED_INTENTS: readonly LeadIntent[] = [
 ];
 
 const ALLOWED_VEHICLES = new Set<string>(
-  VEHICLE_MODEL_OPTIONS.flatMap((v) => [v.modelCode, v.modelName]),
+  [
+    ...VEHICLE_MODEL_OPTIONS.flatMap((v) => [v.modelCode, v.modelName]),
+    // 兼容尚未刷新页面的上一版 H5，不把旧车型列入新表单。
+    'NS125LA', '新大洲本田 NS125LA', 'NS125FX', '新大洲本田 NS125FX 裂刃',
+  ],
 );
 
 const PHONE_REGEX = /^1[3-9]\d{9}$/;

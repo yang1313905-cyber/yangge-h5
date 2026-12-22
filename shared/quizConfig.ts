@@ -18,7 +18,7 @@ export const SHEEP_TYPE_ORDER: readonly SheepTypeId[] = [
  */
 export const CAMPAIGN_CONFIG: CampaignPrizeConfig = {
   campaignId: 'sdh-yangge-2027',
-  campaignVersion: '2027-v1',
+  campaignVersion: '2027-v3',
   consentVersion: '2027-privacy-v1',
   prizeName: '新大洲本田限量黑色抽绳包',
   totalQuota: 100,
@@ -29,372 +29,130 @@ export const CAMPAIGN_CONFIG: CampaignPrizeConfig = {
   officialAccountId: 'SDH-HONDA',
 };
 
-/**
- * 4 种“羊格”人格 + 4 款新大洲本田匹配车型软植入配置
- * 注：车型以新大洲本田在售主力代表车型作为羊年限定推荐示例，定稿时可直接替换字段。
- */
+// 原稿从左到右为绵羊、山羊、羚羊、岩羊。继续使用原来的四个计分 ID。
 export const SHEEP_PERSONAS: Record<SheepTypeId, SheepPersona> = {
   vibe: {
     id: 'vibe',
-    name: '颜控漫游羊',
+    name: '绵羊型',
+    badgeTitle: '温和感知者',
+    shortTags: ['共情', '审美', '从容'],
+    quote: '都行呀，你定。慢一点也没关系，好风景都要慢慢看。',
+    description: [
+      '你自带松弛的氛围感，习惯留意身边人的细微需求，待人真诚且有耐心。',
+      '你不喜欢激烈争辩，并非没有主见，只是更看重关系与感受。',
+      '你审美敏锐，选东西优先看质感、外观和适配度；比起硬核参数，更在意整体是否契合自己。做事沉稳细致，不追求速度，更看重完成质量。',
+    ],
     mbtiCode: 'ENFP-Y',
-    badgeTitle: '漫游美学派 · 街拍显眼包',
-    shortTags: ['松弛感天花板', '自带审美滤镜', '浪漫生活家'],
-    avatarUrl: './images/sheep-vibe.jpg',
-    themeColor: '#D9436B',
-    softBg: '#FFF0F4',
-    fortuneTitle: '上上签 · 颜运爆棚 万事顺心',
-    fortunePoem: '春风得意马蹄疾，羊年漫游皆大片',
-    fortuneDesc:
-      '2027 丁未羊年，你的好心情就是最强好运磁铁！所行皆有风景、所遇皆是温柔，街角咖啡香与高赞朋友圈全都被你拿捏。',
-    personalityDesc:
-      '不赶路、只感受路。比起“跑多远”，你更在意“这一程够不够好看、够不够自在”。你是朋友眼里审美在线的宝藏玩家，懂得把日常通勤过成浪漫剧场。',
-    bestPartnerId: 'steady',
-    bestPartnerNote: '你负责出片与浪漫，TA 负责贴心托底，绝配搭子',
-    shareCopy:
-      '测出我的 2027 羊格是【ENFP-Y 颜控漫游羊】！本命座驾匹配新大洲本田 NS125LA，新年签抽到“颜运爆棚·万事顺心”～求朋友们帮忙点满 10 个赞，冲击限量黑色抽绳包！',
-    dimensionBase: {
-      style: 96,
-      adventure: 74,
-      agility: 78,
-      practical: 80,
-    },
-    vehicle: {
-      modelCode: 'NS125LA',
-      modelName: '新大洲本田 NS125LA',
-      editionTag: '2027 羊年限定推荐 · 复古时尚踏板',
-      category: '复古休旅踏板',
-      tagline: '高颜值复古圆灯美学，随手一拍都是街拍主角',
-      highlights: [
-        '圆润经典复古造型与低饱和高级配色，出街自带回头率',
-        '新一代 eSP 动力 + ACG 静音启动，清晨轻盈出发不打扰好心情',
-        'SmartKey 无钥匙系统与贴心座桶空间，精致通勤一键搞定',
-      ],
-      matchReason:
-        '懂生活审美的漫游羊，值得一台同样高颜值的复古搭子——停在咖啡馆门前，你和 NS125LA 本身就是风景。',
-      accentColor: '#D9436B',
-    },
-  },
-  explorer: {
-    id: 'explorer',
-    name: '破风领航羊',
-    mbtiCode: 'ENTJ-Y',
-    badgeTitle: '山海自由派 · 天生带队官',
-    shortTags: ['说走就走', '掌控全场', '远方爱好者'],
-    avatarUrl: './images/sheep-explorer.jpg',
-    themeColor: '#E60012',
-    softBg: '#FFF1F0',
-    fortuneTitle: '上上签 · 纵横山海 一路生花',
-    fortunePoem: '长风破浪会有时，羊年万里任纵横',
-    fortuneDesc:
-      '2027 丁未羊年，你的行动版图将迎来大突破！敢想敢冲、格局打开，每一次拧动油门都驶向新机遇，新年跨界破圈、一路领跑。',
-    personalityDesc:
-      '你的字典里没有“将就”和“宅着”。别人还在做攻略，你已经把路线标到了山顶日出。热爱自由的风，更享受前路尽在掌控的笃定感。',
-    bestPartnerId: 'racer',
-    bestPartnerNote: '同频高能组合，周末跑山探索从不爽约',
-    shareCopy:
-      '测出我的 2027 羊格是【ENTJ-Y 破风领航羊】！本命座驾匹配新大洲本田 NS150GX，新年抽到“纵横山海·一路生花”上上签！求赞满 10 个领官方限量黑色抽绳包～',
-    dimensionBase: {
-      style: 82,
-      adventure: 98,
-      agility: 88,
-      practical: 84,
-    },
-    vehicle: {
-      modelCode: 'NS150GX',
-      modelName: '新大洲本田 NS150GX',
-      editionTag: '2027 羊年限定推荐 · 跨界龙骨踏板',
-      category: '跨界水冷龙骨踏板',
-      tagline: '150cc 水冷四气门动力，城际穿梭与山海摩旅皆从容',
-      highlights: [
-        '150cc 水冷四气门动力平台，城郊奔赴动力充沛顺畅',
-        '摇篮式中置龙骨车架 + 双通道 ABS & TCS，多路况稳稳掌控',
-        '7 寸 TFT 全彩智能仪表 + 互联配置，导航与车况一眼尽览',
-      ],
-      matchReason:
-        '天生爱探索的领航羊，需要强悍底盘与充沛水冷动力相伴——有 NS150GX 在，地图上没有去不了的远方。',
-      accentColor: '#E60012',
-    },
-  },
-  racer: {
-    id: 'racer',
-    name: '疾风先锋羊',
-    mbtiCode: 'ISTP-Y',
-    badgeTitle: '机甲锐意派 · 街头玩风家',
-    shortTags: ['锋芒不藏', '果断飒爽', '拒绝平庸'],
-    avatarUrl: './images/sheep-racer.jpg',
-    themeColor: '#1E3A8A',
-    softBg: '#EEF4FF',
-    fortuneTitle: '上上签 · 锋芒尽显 捷报频传',
-    fortunePoem: '飒沓流星快意行，羊年开挂抢先机',
-    fortuneDesc:
-      '2027 丁未羊年，你的锐气与果断就是通关密码！拒绝内耗与拖延，今年灵感爆发、办事利落，在自己的赛道上弯道超车、捷报连连。',
-    personalityDesc:
-      '酷是你的气场，爽是你的准则。对千篇一律毫无兴趣，你偏爱凌厉线条、精准操控响应以及人群中一眼就能认出的个性锋芒。',
-    bestPartnerId: 'explorer',
-    bestPartnerNote: '默契高能战友，一起把每个周末玩出速度感',
-    shareCopy:
-      '测出我的 2027 羊格是【ISTP-Y 疾风先锋羊】！匹配新大洲本田 NS125FX 裂刃，抽到“锋芒尽显·捷报频传”签！各位搭子点个赞凑齐 10 赞，冲官方限量黑色抽绳包！',
-    dimensionBase: {
-      style: 88,
-      adventure: 86,
-      agility: 97,
-      practical: 72,
-    },
-    vehicle: {
-      modelCode: 'NS125FX',
-      modelName: '新大洲本田 NS125FX 裂刃',
-      editionTag: '2027 羊年限定推荐 · 机甲运动踏板',
-      category: '机甲运动踏板',
-      tagline: '硬朗机甲折面造型，释放年轻锋芒与街头灵动操控',
-      highlights: [
-        '凌厉机甲折面先锋设计语言，打破常规、街头自带高辨识度',
-        '灵巧车身调校与敏捷操控反馈，城市车流穿行游刃有余',
-        '运动风驾乘姿态兼顾日常实用配置，酷飒骑行随时开场',
-      ],
-      matchReason:
-        '不走寻常路的先锋羊，和凌厉机甲风的 NS125FX 裂刃一拍即合——出手利落，气场永远快人一步。',
-      accentColor: '#1E3A8A',
-    },
+    themeColor: '#b756a8',
+    dimensionBase: { style: 96, adventure: 74, agility: 78, practical: 80 },
+    vehicle: { modelCode: 'NS150LA', modelName: '新大洲本田 NS150LA', category: '优雅不解释 经典时尚场' },
   },
   steady: {
     id: 'steady',
-    name: '稳健享乐羊',
+    name: '山羊型',
+    badgeTitle: '务实行动者',
+    shortTags: ['执行', '务实', '抗压'],
+    quote: '先做了再说。什么路都行，我是全能的。',
+    description: [
+      '你习惯用行动代替反复讨论，遇到问题更看重落地成本、维护便利性和长期实用性。',
+      '你不喜欢空泛的情怀，更在意事情能否稳定推进、是否省心。',
+      '你嘴上不一定会表达关心，却总会用实际行动提供支持；在团队中，你是能主动推动进度的人，擅长把想法变成结果。',
+    ],
     mbtiCode: 'ISFJ-Y',
-    badgeTitle: '实用松弛派 · 宝藏靠谱王',
-    shortTags: ['靠谱定心丸', '满载烟火气', '从容享生活'],
-    avatarUrl: './images/sheep-steady.jpg',
-    themeColor: '#C27803',
-    softBg: '#FFF8E6',
-    fortuneTitle: '上上签 · 岁岁安稳 满载而归',
-    fortunePoem: '喜气洋洋福满仓，羊年从容尽欢颜',
-    fortuneDesc:
-      '2027 丁未羊年，你的踏实与温暖将收获沉甸甸的回报！生活有条不紊、好运稳步进账，装得下烟火日常，也守得住每一份小确幸。',
-    personalityDesc:
-      '你是大家最信赖的宝藏伙伴。懂得在快节奏里保有一份松弛，选车与过日子一样：空间够能装、骑行够安稳，才能把热爱稳稳带在身边。',
-    bestPartnerId: 'vibe',
-    bestPartnerNote: '一稳一潮的黄金拍档，把平凡日常过出仪式感',
-    shareCopy:
-      '测出我的 2027 羊格是【ISFJ-Y 稳健享乐羊】！匹配新大洲本田 NS150ES 大平踏，抽到“岁岁安稳·满载而归”上上签！帮我点个赞集满 10 赞，领官方限量黑色抽绳包～',
-    dimensionBase: {
-      style: 78,
-      adventure: 76,
-      agility: 80,
-      practical: 98,
-    },
-    vehicle: {
-      modelCode: 'NS150ES',
-      modelName: '新大洲本田 NS150ES',
-      editionTag: '2027 羊年限定推荐 · 运动实用大平踏',
-      category: '运动大平踏板',
-      tagline: '宽敞平踏实用能装，兼顾 150 充沛动力与安稳驾乘',
-      highlights: [
-        '宽大实用平踏脚部空间，年货礼盒、日常采买、露营装备轻松安放',
-        '150cc 动力平台配合双通道 ABS & TCS，通勤出游双重安心',
-        '舒适气囊减震与全彩仪表，长短途骑行都稳健从容',
-      ],
-      matchReason:
-        '把日子过得既踏实又享受的稳健羊，遇上大平踏 NS150ES——装下生活烟火，也稳稳承载周末自由。',
-      accentColor: '#C27803',
-    },
+    themeColor: '#257eb0',
+    dimensionBase: { style: 78, adventure: 76, agility: 80, practical: 98 },
+    vehicle: { modelCode: 'NS150ES', modelName: '新大洲本田 NS150ES', category: '全能与生俱来 日常皆是主场' },
+  },
+  racer: {
+    id: 'racer',
+    name: '羚羊型',
+    badgeTitle: '智享运动者',
+    shortTags: ['好奇', '科技', '格局'],
+    quote: '走走走。别问我下一步，我下一步才刚想好。',
+    description: [
+      '你天生对新鲜事物和智能科技保持好奇，反应快、感染力强，喜欢在变化和体验中找到乐趣。',
+      '重复的流程容易让你失去状态，灵活的节奏、未知的路线和新鲜的玩法，更能激发你的行动力。',
+      '你擅长快速融入人群，也懂得给自己留出空间；看似随性，真正需要帮忙时，你总会第一时间出现。',
+    ],
+    mbtiCode: 'ISTP-Y',
+    themeColor: '#0066c8',
+    dimensionBase: { style: 88, adventure: 86, agility: 97, practical: 72 },
+    vehicle: { modelCode: 'NS150GX', modelName: '新大洲本田 NS150GX', category: '豪华运动派 智享新境界' },
+  },
+  explorer: {
+    id: 'explorer',
+    name: '岩羊型',
+    badgeTitle: '旷野探索者',
+    shortTags: ['自由', '探索', '硬核'],
+    quote: '没事，我来。别人看到的是悬崖，我看到的是落脚点。',
+    description: [
+      '你有很强的韧性和判断力，面对复杂路况或未知挑战时不会急于退缩，更习惯先观察、寻找落点，再稳步向前。',
+      '你不擅长说漂亮话，却愿意用实际行动解决问题。你的社交圈不大，但对认可的人足够真诚、可靠；',
+      '比起平坦常规的道路，你更享受突破边界、发现新风景的过程。',
+    ],
+    mbtiCode: 'ENTJ-Y',
+    themeColor: '#c9180c',
+    dimensionBase: { style: 82, adventure: 98, agility: 88, practical: 84 },
+    vehicle: { modelCode: 'NS150XC', modelName: '新大洲本田 NS150XC', category: '硬派不问路 探索任意野' },
   },
 };
 
-/**
- * 6 道趣味“羊格”测试题（> KPI 要求的 4 道题）
- * 每道题严格对应 4 种羊格与 4 款车特征，且 A/B/C/D 映射顺序交错分布避免位置偏差。
- */
+// 读屏文字与画面一致。按《羊年 H5 题目逻辑设定》P7–9 配置主、副类型及愿望题。
 export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
   {
     id: 1,
-    tag: 'Q1 · 新年第一程',
-    title: '2027 羊年大年初一清晨，你要开启开年第一趟骑行，目的地怎么选？',
-    subtitle: '凭第一直觉选择，测测你的开年骑行灵魂',
+    tag: '生活节奏：一个毫无计划的休息日',
+    title: '在没有工作的休息日，睡到自然醒后。你会去做什么？',
     options: [
-      {
-        id: 'A',
-        label: '先去复古街区和氛围感咖啡馆打卡，拍一组开年九宫格大片',
-        sheepType: 'vibe',
-        traitHint: '颜控漫游 · 复古美学',
-      },
-      {
-        id: 'B',
-        label: '直奔郊外盘山公路追新年第一缕日出，把视野与格局一起打开',
-        sheepType: 'explorer',
-        traitHint: '破风领航 · 跨界远行',
-      },
-      {
-        id: 'C',
-        label: '带上给亲友准备的年货礼盒顺路拜年，再去湖边泡壶热茶晒太阳',
-        sheepType: 'steady',
-        traitHint: '稳健享乐 · 实用满载',
-      },
-      {
-        id: 'D',
-        label: '趁清晨街道畅通来一趟利落城市巡航，享受凌厉过弯的痛快感',
-        sheepType: 'racer',
-        traitHint: '疾风先锋 · 灵动操控',
-      },
+      { id: 'A', label: '起床拉开窗帘，惬意放松的收拾家务', sheepType: 'vibe', secondaryType: 'steady' },
+      { id: 'B', label: '找出想去很久的店，喊上朋友后出门', sheepType: 'racer', secondaryType: 'vibe' },
+      { id: 'C', label: '打开备忘录，认真规划今日份要做的事', sheepType: 'steady', secondaryType: 'explorer' },
+      { id: 'D', label: '毫无目的的骑上车，独自闲逛', sheepType: 'explorer', secondaryType: 'racer' },
     ],
   },
   {
     id: 2,
-    tag: 'Q2 · 新年运势签',
-    title: '跨年钟声响起，如果能瞬间接住一道 2027 羊年好运签，你最想抽哪一张？',
-    subtitle: '融入新年运势祝福，测测你最渴望的开年能量',
+    tag: '充电方式：连轴转一周之后',
+    title: '连续高强度的工作告一段落后，你想怎么犒劳自己？',
     options: [
-      {
-        id: 'A',
-        label: '【山海通行签】说走就走的底气拉满，全年自由跨界无边界',
-        sheepType: 'explorer',
-        traitHint: '自由远方',
-      },
-      {
-        id: 'B',
-        label: '【满载丰收签】生活稳稳当当、口袋鼓鼓囊囊，平安顺遂常相伴',
-        sheepType: 'steady',
-        traitHint: '稳健丰收',
-      },
-      {
-        id: 'C',
-        label: '【高能开挂签】锐气全开、弯道超车，凡事抢占先机拿下主场',
-        sheepType: 'racer',
-        traitHint: '锋芒领先',
-      },
-      {
-        id: 'D',
-        label: '【颜值顺遂签】全年状态在线、灵感爆棚，所见皆是高赞好风景',
-        sheepType: 'vibe',
-        traitHint: '美学顺心',
-      },
+      { id: 'A', label: '约朋友喝酒唱歌，尽情释放后回家倒头就睡', sheepType: 'racer', secondaryType: 'vibe' },
+      { id: 'B', label: '把待办事项重新梳理一遍，有条理地推进', sheepType: 'steady', secondaryType: 'vibe' },
+      { id: 'C', label: '一个人出去骑车，逃离人群', sheepType: 'explorer', secondaryType: 'racer' },
+      { id: 'D', label: '没什么不同，在家里做一些平常会做的事，按部就班的生活', sheepType: 'vibe', secondaryType: 'steady' },
     ],
   },
   {
     id: 3,
-    tag: 'Q3 · 本命座驾直觉',
-    title: '挑选陪你闯荡 2027 的本命摩托车，第一眼最容易戳中你的是哪一点？',
-    subtitle: '四种车辆特质直觉匹配，找到与你灵魂共振的搭档',
+    tag: '消费决策：买一件要用很多年的东西',
+    title: '买一件长期物件，影响你最终下单的决定性因素是什么？',
     options: [
-      {
-        id: 'A',
-        label: '凌厉硬朗的机甲折面造型，停在街头必须一眼惊艳、绝不撞款',
-        sheepType: 'racer',
-        traitHint: '机甲运动感',
-      },
-      {
-        id: 'B',
-        label: '圆润复古的高级质感配色，静音启动丝滑出发，怎么拍都上镜',
-        sheepType: 'vibe',
-        traitHint: '复古高颜值',
-      },
-      {
-        id: 'C',
-        label: '宽敞能装的大平踏脚部空间，加双通道 ABS+TCS 稳稳护航',
-        sheepType: 'steady',
-        traitHint: '大平踏高实用',
-      },
-      {
-        id: 'D',
-        label: '150cc 水冷动力、中置龙骨车架和大屏导航，长途山路都能扛',
-        sheepType: 'explorer',
-        traitHint: '跨界水冷实力',
-      },
+      { id: 'A', label: '感觉很新鲜，很有趣！立刻买了！', sheepType: 'racer', secondaryType: 'vibe' },
+      { id: 'B', label: '同类产品逐项比参数、比口碑，性价比最高才买。', sheepType: 'steady', secondaryType: 'explorer' },
+      { id: 'C', label: '只看耐不耐用，极限条件下还扛得住就买，价格差不多就行。', sheepType: 'explorer', secondaryType: 'steady' },
+      { id: 'D', label: '愿意为颜值买单，美丽就可以购买！', sheepType: 'vibe', secondaryType: 'racer' },
     ],
   },
   {
     id: 4,
-    tag: 'Q4 · 羊年聚会角色',
-    title: '春节假期车友群临时发起“羊年迎春骑行局”，你在群里通常是哪种画风？',
-    subtitle: 'MBTI 社交人格切片：看看你在队伍里扮演什么角色',
+    tag: '社交偏好：周五晚上的局',
+    title: '周五晚上，你更想去哪个局？',
     options: [
-      {
-        id: 'A',
-        label: '默默把天气、停车点、保温杯和补给清单安排妥当的靠谱担当',
-        sheepType: 'steady',
-        traitHint: '靠谱定心丸',
-      },
-      {
-        id: 'B',
-        label: '直接回个闪电表情“几点发车？集合点见！”，主打利落不拖泥带水',
-        sheepType: 'racer',
-        traitHint: '飒爽行动派',
-      },
-      {
-        id: 'C',
-        label: '火速甩出 3 家宝藏高颜值打卡点，并提醒大家穿红金元素更好出片',
-        sheepType: 'vibe',
-        traitHint: '氛围制造机',
-      },
-      {
-        id: 'D',
-        label: '顺手发一条百公里环山路线图：“别光坐着喝茶，我带队去山顶看云海！”',
-        sheepType: 'explorer',
-        traitHint: '天生带队官',
-      },
+      { id: 'A', label: '三五个熟人去经常去的饭馆，热闹畅聊', sheepType: 'explorer', secondaryType: 'racer' },
+      { id: 'B', label: '窝在朋友温暖的家里，跟朋友、宠物共度', sheepType: 'vibe', secondaryType: 'explorer' },
+      { id: 'C', label: '全是陌生人的玩乐局：万一有惊喜呢？', sheepType: 'racer', secondaryType: 'steady' },
+      { id: 'D', label: '社交商务局，努力拓宽人脉', sheepType: 'steady', secondaryType: 'racer' },
     ],
   },
   {
     id: 5,
-    tag: 'Q5 · 出行装备哲学',
-    title: '趁着羊年好天气周末出游，你的车上与随身装备通常是怎样的画风？',
-    subtitle: '从打包习惯看穿你的真实生活节奏',
+    tag: '2027 目标：哪个是你的第一目标？',
+    title: '2027年，你最想实现的一个目标是什么？',
+    tieBreakOnly: true,
     options: [
-      {
-        id: 'A',
-        label: '墨镜、拍立得、丝巾和冰拿铁——装备可精简，仪式感与氛围绝不能少',
-        sheepType: 'vibe',
-        traitHint: '精致出街派',
-      },
-      {
-        id: 'B',
-        label: '蓝牙拉力盔、防风冲锋衣与运动相机——随时切换山海探索模式',
-        sheepType: 'explorer',
-        traitHint: '专业探险装备',
-      },
-      {
-        id: 'C',
-        label: '手机、钥匙加一副酷炫短手套轻装上阵——拒绝累赘，操控越轻越爽',
-        sheepType: 'racer',
-        traitHint: '轻装极速派',
-      },
-      {
-        id: 'D',
-        label: '露营椅、保温壶、伴手礼通通带上——车能装得下，心情才最踏实',
-        sheepType: 'steady',
-        traitHint: '满载舒适派',
-      },
-    ],
-  },
-  {
-    id: 6,
-    tag: 'Q6 · 压轴开运祝福',
-    title: '最后一步！选一句最戳你的 2027 羊年开运座右铭，作为朋友圈开年宣言：',
-    subtitle: '本句将注入你的专属羊格运势签（并在分数打平时一锤定音）',
-    options: [
-      {
-        id: 'A',
-        label: '“2027 喜气洋洋、稳稳当当，把热爱与好运通通满载回家！”',
-        sheepType: 'steady',
-        traitHint: '稳健满载祝福',
-      },
-      {
-        id: 'B',
-        label: '“2027 扬眉吐气、美美出发，把平凡日常骑成浪漫大片！”',
-        sheepType: 'vibe',
-        traitHint: '浪漫美学祝福',
-      },
-      {
-        id: 'C',
-        label: '“2027 步履不停、破风领航，山海远方皆是我的主场！”',
-        sheepType: 'explorer',
-        traitHint: '破风远行祝福',
-      },
-      {
-        id: 'D',
-        label: '“2027 锋芒全开、一骑绝尘，新一年就要玩得比风更痛快！”',
-        sheepType: 'racer',
-        traitHint: '先锋开挂祝福',
-      },
+      { id: 'A', label: '颜值在线：拍照不用修，出门有精神～', sheepType: 'vibe' },
+      { id: 'B', label: '身体扛造：少生病、吃得好、睡得香没烦恼！', sheepType: 'explorer' },
+      { id: 'C', label: '家人安稳：家人和睦健康，平平淡淡的安稳', sheepType: 'steady' },
+      { id: 'D', label: '说走就走：有随时可以出发奔赴远方的自由', sheepType: 'racer' },
     ],
   },
 ];
@@ -467,9 +225,9 @@ export const CITY_DEALER_LIST: readonly CityDealers[] = [
 
 export const MAIN_JUMP_FLOW = [
   { step: 0, id: 'home', label: '封面启程', route: '#/home' },
-  { step: 1, id: 'quiz', label: '6题测羊格', route: '#/quiz/1' },
+  { step: 1, id: 'quiz', label: '5题测羊格', route: '#/quiz/1' },
   { step: 2, id: 'result', label: '羊格&车型', route: '#/result' },
-  { step: 3, id: 'share', label: '集赞海报', route: '#/share' },
+  { step: 3, id: 'share', label: '分享我的羊格', route: '#/share' },
   { step: 4, id: 'lead', label: '留资登记', route: '#/lead' },
   { step: 5, id: 'success', label: '领奖凭证', route: '#/success' },
 ] as const;

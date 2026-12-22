@@ -10,8 +10,8 @@ import {
 import { calculateSheepScore } from '../shared/scoring.ts';
 import type { SheepTypeId } from '../shared/types.ts';
 
-test('活动配置满足会议截图全部标准（6题>4题、4羊格对应4车型、集赞10个送100只黑色抽绳包、5次主跳转）', () => {
-  assert.equal(QUIZ_QUESTIONS.length, 6);
+test('原稿配置（5题、4羊格对应4车型、集赞10个送100只黑色抽绳包、5次主跳转）', () => {
+  assert.equal(QUIZ_QUESTIONS.length, 5);
   assert.equal(SHEEP_TYPE_ORDER.length, 4);
   assert.equal(CAMPAIGN_CONFIG.likesRequired, 10);
   assert.equal(CAMPAIGN_CONFIG.totalQuota, 100);
@@ -24,78 +24,97 @@ test('活动配置满足会议截图全部标准（6题>4题、4羊格对应4车
     assert.equal(mappedTypes.size, 4, `第 ${q.id} 题必须一一覆盖全部 4 种羊格`);
   }
 
+  const expected = {
+    vibe: ['绵羊型', '温和感知者', 'NS150LA'],
+    steady: ['山羊型', '务实行动者', 'NS150ES'],
+    racer: ['羚羊型', '智享运动者', 'NS150GX'],
+    explorer: ['岩羊型', '旷野探索者', 'NS150XC'],
+  };
   for (const typeId of SHEEP_TYPE_ORDER) {
     const persona = SHEEP_PERSONAS[typeId];
-    assert.ok(persona.name.length > 0);
-    assert.ok(persona.fortuneTitle.length > 0);
-    assert.ok(persona.vehicle.modelCode.length > 0);
-    assert.ok(persona.vehicle.highlights.length >= 3);
+    assert.deepEqual([persona.name, persona.badgeTitle, persona.vehicle.modelCode], expected[typeId]);
+    assert.equal(persona.description.length, 3);
   }
 });
 
-test('穷举全部 4,096 种 6 题答卷：4 种羊格严格精确各出现 1,024 次（零偏置）', () => {
-  const distribution: Record<SheepTypeId, number> = {
-    vibe: 0,
-    explorer: 0,
-    racer: 0,
-    steady: 0,
-  };
+// 定稿第 7–8 页。每行依次是 A/B/C/D，每个向量依次为绵、山、羚、岩的分数。
+const types: SheepTypeId[] = ['vibe', 'steady', 'racer', 'explorer'];
+const wishes: SheepTypeId[] = ['vibe', 'explorer', 'steady', 'racer'];
+const scoreTable = [
+  [[3, 1, 0, 0], [1, 0, 3, 0], [0, 3, 0, 1], [0, 0, 1, 3]],
+  [[1, 0, 3, 0], [1, 3, 0, 0], [0, 0, 1, 3], [3, 1, 0, 0]],
+  [[1, 0, 3, 0], [0, 3, 0, 1], [0, 1, 0, 3], [3, 0, 1, 0]],
+  [[0, 0, 1, 3], [3, 0, 0, 1], [0, 1, 3, 0], [0, 3, 1, 0]],
+];
 
-  let totalCombos = 0;
-  for (const a0 of SHEEP_TYPE_ORDER) {
-    for (const a1 of SHEEP_TYPE_ORDER) {
-      for (const a2 of SHEEP_TYPE_ORDER) {
-        for (const a3 of SHEEP_TYPE_ORDER) {
-          for (const a4 of SHEEP_TYPE_ORDER) {
-            for (const a5 of SHEEP_TYPE_ORDER) {
-              const result = calculateSheepScore([a0, a1, a2, a3, a4, a5]);
-              distribution[result.winner] += 1;
-              totalCombos += 1;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  assert.equal(totalCombos, 4096);
-  assert.deepEqual(distribution, {
-    vibe: 1024,
-    explorer: 1024,
-    racer: 1024,
-    steady: 1024,
+function select(letters: string): SheepTypeId[] {
+  return Array.from(letters, (letter, i) => {
+    const option = QUIZ_QUESTIONS[i].options.find(item => item.id === letter);
+    assert.ok(option);
+    return option.sheepType;
   });
+}
+
+test('第 5 题只在平局时裁决，A/B/C/D 分别对应绵、岩、山、羚', () => {
+  const labels = [
+    '颜值在线：拍照不用修，出门有精神～',
+    '身体扛造：少生病、吃得好、睡得香没烦恼！',
+    '家人安稳：家人和睦健康，平平淡淡的安稳',
+    '说走就走：有随时可以出发奔赴远方的自由',
+  ];
+  for (const [index, letter] of Array.from('ABCD').entries()) {
+    const clear = calculateSheepScore(select('AAAA' + letter));
+    assert.equal(clear.wishLabel, labels[index]);
+    assert.deepEqual(clear.counts, { vibe: 5, steady: 1, racer: 7, explorer: 3 });
+    assert.equal(clear.winner, 'racer');
+    assert.equal(clear.tieBreakerQuestionId, null);
+
+    const tied = calculateSheepScore(select('AABA' + letter));
+    assert.equal(tied.wishLabel, labels[index]);
+    assert.deepEqual(tied.counts, { vibe: 4, steady: 4, racer: 4, explorer: 4 });
+    assert.equal(tied.winner, wishes[index]);
+    assert.equal(tied.tieBreakerQuestionId, 5);
+  }
 });
 
-test('平局裁决遵循“压轴关键题优先”语义且结果维度分数合法', () => {
-  // 3-3 平局：vibe 3票，explorer 3票，第6题选了 explorer -> explorer 胜出
-  const tie33 = calculateSheepScore([
-    'vibe',
-    'vibe',
-    'vibe',
-    'explorer',
-    'explorer',
-    'explorer',
-  ]);
-  assert.equal(tie33.winner, 'explorer');
-  assert.equal(tie33.isTieBroken, true);
-  assert.equal(tie33.tieBreakerQuestionId, 6);
+test('愿望未选中并列最高分时，从第 4 题向前找到首个并列者', () => {
+  const fourth = calculateSheepScore(select('AADCB'));
+  assert.equal(fourth.winner, 'racer');
+  assert.equal(fourth.tieBreakerQuestionId, 4);
+  const third = calculateSheepScore(select('ADBCB'));
+  assert.equal(third.winner, 'steady');
+  assert.equal(third.tieBreakerQuestionId, 3);
+});
 
-  // 2-2-1-1 平局：racer 2票、steady 2票，第6题选了 vibe（不在并列集合中），追溯到第5题选 steady -> steady 胜出
-  const tie2211 = calculateSheepScore([
-    'racer',
-    'steady',
-    'explorer',
-    'racer',
-    'steady',
-    'vibe',
-  ]);
-  assert.equal(tie2211.winner, 'steady');
-  assert.equal(tie2211.isTieBroken, true);
-  assert.equal(tie2211.tieBreakerQuestionId, 5);
+test('对照定稿逐一验证 1,024 种组合的积分、最终羊格和裁决题', () => {
+  const distribution = { vibe: 0, explorer: 0, racer: 0, steady: 0 };
+  for (let n = 0; n < 4 ** 5; n++) {
+    const indices = Array.from(n.toString(4).padStart(5, '0'), Number);
+    const letters = indices.map(i => 'ABCD'[i]).join('');
+    const answers = select(letters);
+    const result = calculateSheepScore(answers);
+    const rows = scoreTable.map((question, i) => question[indices[i]]);
+    const totals = types.map((_, i) => rows.reduce((sum, row) => sum + row[i], 0));
+    assert.deepEqual(types.map(type => result.counts[type]), totals, letters);
 
-  for (const dim of tie2211.dimensions) {
-    assert.ok(dim.score >= 65 && dim.score <= 99);
+    const primary = rows.map(row => types[row.indexOf(3)]);
+    primary.push(wishes[indices[4]]);
+    assert.deepEqual(answers, primary, letters);
+    const leaders = types.filter((_, i) => totals[i] === Math.max(...totals));
+    const decidingIndex = Math.max(...leaders.map(type => primary.lastIndexOf(type)));
+    assert.equal(result.winner, primary[decidingIndex], letters);
+    assert.equal(result.isTieBroken, leaders.length > 1, letters);
+    assert.equal(result.tieBreakerQuestionId, leaders.length > 1 ? decidingIndex + 1 : null, letters);
+    assert.ok(result.dimensions.every(dim => dim.score >= 65 && dim.score <= 99));
+    assert.ok(result.matchPercentage >= 86 && result.matchPercentage <= 99);
+    distribution[result.winner]++;
   }
-  assert.ok(tie2211.matchPercentage >= 86 && tie2211.matchPercentage <= 99);
+  assert.deepEqual(distribution, { vibe: 240, steady: 264, racer: 275, explorer: 245 });
+});
+
+test('拒绝缺题、旧版六题和无效的愿望选项', () => {
+  const answers = select('ABCDC');
+  assert.throws(() => calculateSheepScore(answers.slice(0, 4)), /完整回答/);
+  assert.throws(() => calculateSheepScore([...answers, 'racer']), /完整回答/);
+  assert.throws(() => calculateSheepScore([...answers.slice(0, 4), 'constructor' as SheepTypeId]), /第 5 题/);
 });
