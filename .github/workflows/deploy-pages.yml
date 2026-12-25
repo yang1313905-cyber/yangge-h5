@@ -39,11 +39,12 @@ jobs:
       - name: Run unit, integration and isolation guard tests
         run: npm test
 
-      - name: Assemble separated Pages artifact (root=H5, /admin/=Admin)
+      - name: Assemble separated Pages artifact (root=motion H5, /motion/=motion H5, /admin/=Admin)
         run: |
           rm -rf dist/pages
-          mkdir -p dist/pages/admin
-          cp -R dist/h5/. dist/pages/
+          mkdir -p dist/pages/motion dist/pages/admin
+          cp -R public/motion/. dist/pages/
+          cp -R public/motion/. dist/pages/motion/
           cp -R dist/admin/. dist/pages/admin/
 
       - name: Upload Pages artifact
